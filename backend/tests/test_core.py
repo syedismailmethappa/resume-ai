@@ -178,3 +178,47 @@ def test_resume_assist_mocked_and_cors_restricted(mock_gen):
     assert resp.status_code == 200
     assert resp.json()["suggestion"] == "Built reliable APIs."
 
+
+@pytest.mark.django_db
+def test_gemini_diagnostics_and_health_expose_no_secrets():
+    client = APIClient()
+    # Diagnostics require authentication
+    assert client.get("/api/v1/ai/diagnostics/").status_code == 401
+
+    health = client.get("/api/health/")
+    assert health.status_code == 200
+    hb = health.json()
+    assert "gemini_model" in hb
+    assert isinstance(hb["db_pooled"], bool)
+    assert isinstance(hb["unpooled_migrations_configured"], bool)
+
+    client.post("/api/v1/auth/register/", {"email": "diag@example.com", "password": "StrongPassword123!"})
+    tok = client.post("/api/v1/auth/token/", {"email": "diag@example.com", "password": "StrongPassword123!"}).json()["access"]
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {tok}")
+    diag = client.get("/api/v1/ai/diagnostics/")
+    assert diag.status_code == 200
+    body = diag.json()
+    assert "key_length" in body
+    assert "api_key" not in str(body).lower()
+    assert "test-placeholder-not-real" not in str(body)
+
+
+def test_neon_pooler_url_detection():
+    from config.settings.base import _is_pooled_postgres_url
+
+    assert _is_pooled_postgres_url("postgresql://u:p@ep-abc-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require") is True
+    assert _is_pooled_postgres_url("postgresql://u:p@ep-abc.us-east-2.aws.neon.tech/neondb?sslmode=require&pgbouncer=true") is True
+    assert _is_pooled_postgres_url("postgresql://u:p@ep-abc.us-east-2.aws.neon.tech/neondb?sslmode=require") is False
+
+
+@pytest.mark.django_db
+def test_fake_pdf_header_rejected():
+    client = APIClient()
+    client.post("/api/v1/auth/register/", {"email": "pdf@example.com", "password": "StrongPassword123!"})
+    tok = client.post("/api/v1/auth/token/", {"email": "pdf@example.com", "password": "StrongPassword123!"}).json()["access"]
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {tok}")
+    fake = SimpleUploadedFile("fake.pdf", b"NOT-A-PDF-PAYLOAD", content_type="application/pdf")
+    resp = client.post("/api/v1/resumes/validate-upload/", {"file": fake})
+    assert resp.status_code == 400
+
+

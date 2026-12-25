@@ -72,18 +72,32 @@ TEMPLATES = [
     },
 ]
 
-# External Neon PostgreSQL via DATABASE_URL (SSL required); SQLite fallback for local dev only
+# External Neon PostgreSQL via DATABASE_URL (SSL required); optional DATABASE_URL_UNPOOLED for migrations.
+# SQLite fallback is for local development only.
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+DATABASE_URL_UNPOOLED = os.getenv("DATABASE_URL_UNPOOLED", "").strip()
+
+
+def _is_pooled_postgres_url(url: str) -> bool:
+    lowered = url.lower()
+    return "-pooler." in lowered or "pgbouncer=true" in lowered
+
+
+DB_IS_POOLED = False
 if DATABASE_URL:
     is_postgres = DATABASE_URL.startswith(("postgres://", "postgresql://"))
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=60,
-            conn_health_checks=True,
-            ssl_require=is_postgres,
-        )
-    }
+    DB_IS_POOLED = is_postgres and _is_pooled_postgres_url(DATABASE_URL)
+    db_config = dj_database_url.parse(
+        DATABASE_URL,
+        # PgBouncer transaction pooling (Neon -pooler host) requires conn_max_age=0
+        # and disabled server-side cursors to avoid stale cursor/statement errors.
+        conn_max_age=0 if DB_IS_POOLED else 60,
+        conn_health_checks=not DB_IS_POOLED,
+        ssl_require=is_postgres,
+    )
+    if DB_IS_POOLED:
+        db_config["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES = {"default": db_config}
 else:
     DATABASES = {
         "default": {
@@ -129,7 +143,12 @@ CORS_ALLOWED_ORIGINS = [
     for o in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")
     if o.strip() and o.strip() != "*"
 ]
-if FRONTEND_URL and FRONTEND_URL not in CORS_ALLOWED_ORIGINS and not FRONTEND_URL.startswith("http://localhost:5173"):
+if (
+    FRONTEND_URL
+    and FRONTEND_URL != "*"
+    and FRONTEND_URL not in CORS_ALLOWED_ORIGINS
+    and not FRONTEND_URL.startswith("http://localhost:5173")
+):
     CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
 CORS_ALLOW_CREDENTIALS = True
 
@@ -186,8 +205,10 @@ SPECTACULAR_SETTINGS = {
 }
 
 # Google Gemini API (server-side only — never expose to browser)
+# Supports configurable models including gemini-3.5-flash-lite when available on your API tier.
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "").strip()
 
 # Optional Gmail API over HTTPS (disabled by default)
 ENABLE_EMAIL_DELIVERY = os.getenv("ENABLE_EMAIL_DELIVERY", "false").lower() == "true"

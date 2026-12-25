@@ -30,7 +30,7 @@ import {
   IS_REMOTE_BACKEND,
   setAuthTokens,
 } from '@/src/lib/api';
-import { backendSync, hydrateWorkspaceFromBackend } from '@/src/lib/backendSync';
+import { backendSync, dismissSyncError, hydrateWorkspaceFromBackend } from '@/src/lib/backendSync';
 
 export function createStarterResume(profile: OnboardingData, title = 'Primary Resume'): Resume {
   const now = new Date().toISOString();
@@ -914,6 +914,7 @@ export const useAppStore = create<AppState>()(
       },
 
       logout: () => {
+        dismissSyncError();
         clearAuthTokens();
         if (IS_REMOTE_BACKEND) {
           set({
@@ -984,6 +985,7 @@ export const useAppStore = create<AppState>()(
       deleteAccount: () => {
         if (IS_REMOTE_BACKEND) {
           backendSync.deleteAccount();
+          dismissSyncError();
           clearAuthTokens();
         }
         set((s) => ({

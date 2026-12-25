@@ -485,71 +485,239 @@ export async function hydrateWorkspaceFromBackend(): Promise<HydratedWorkspace> 
   };
 }
 
-// --- Safe background sync helper ---
+// --- Observable sync status & retry queue (prevents silent data loss) ---
 
-function safeRun(label: string, fn: () => Promise<unknown>) {
-  if (!IS_REMOTE_BACKEND) return;
-  fn().catch((err) => {
-    // Keep UI responsive while surfacing sync issues in dev diagnostics only
-    if (!import.meta.env.PROD) {
-      console.warn(`[sync:${label}]`, getApiErrorMessage(err));
+export type SyncStatus = 'idle' | 'saving' | 'saved' | 'error';
+
+export interface SyncState {
+  status: SyncStatus;
+  inFlight: number;
+  failedCount: number;
+  lastError: string | null;
+  lastErrorLabel: string | null;
+  lastSavedAt: string | null;
+}
+
+interface FailedSyncOp {
+  id: string;
+  label: string;
+  retry: () => Promise<boolean>;
+}
+
+const syncListeners = new Set<(state: SyncState) => void>();
+const failedOps: FailedSyncOp[] = [];
+let inFlightCount = 0;
+let lastSavedAt: string | null = null;
+let lastError: string | null = null;
+let lastErrorLabel: string | null = null;
+let savedResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+function computeSyncStatus(): SyncStatus {
+  if (inFlightCount > 0) return 'saving';
+  if (failedOps.length > 0) return 'error';
+  if (lastSavedAt) return 'saved';
+  return 'idle';
+}
+
+export function getSyncState(): SyncState {
+  return {
+    status: computeSyncStatus(),
+    inFlight: inFlightCount,
+    failedCount: failedOps.length,
+    lastError,
+    lastErrorLabel,
+    lastSavedAt,
+  };
+}
+
+function emitSyncState() {
+  const snapshot = getSyncState();
+  syncListeners.forEach((fn) => fn(snapshot));
+}
+
+export function subscribeSyncState(listener: (state: SyncState) => void): () => void {
+  syncListeners.add(listener);
+  listener(getSyncState());
+  return () => {
+    syncListeners.delete(listener);
+  };
+}
+
+export function dismissSyncError() {
+  failedOps.length = 0;
+  lastError = null;
+  lastErrorLabel = null;
+  emitSyncState();
+}
+
+function markSaved() {
+  lastSavedAt = new Date().toISOString();
+  if (savedResetTimer) clearTimeout(savedResetTimer);
+  savedResetTimer = setTimeout(() => {
+    if (inFlightCount === 0 && failedOps.length === 0) {
+      lastSavedAt = null;
+      emitSyncState();
     }
-  });
+  }, 4000);
+}
+
+function queueFailedOp(label: string, err: unknown, retry: () => Promise<boolean>, dedupeKey?: string) {
+  const message = getApiErrorMessage(err);
+  lastError = message;
+  lastErrorLabel = label;
+  const id = dedupeKey || `${label}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`;
+  const existingIdx = dedupeKey ? failedOps.findIndex((o) => o.id === dedupeKey) : -1;
+  const op: FailedSyncOp = { id, label, retry };
+  if (existingIdx >= 0) failedOps[existingIdx] = op;
+  else failedOps.push(op);
+  if (failedOps.length > 25) failedOps.shift();
+  if (!import.meta.env.PROD) {
+    console.warn(`[sync:${label}]`, message);
+  }
+}
+
+function safeRun(label: string, fn: () => Promise<unknown>, dedupeKey?: string) {
+  if (!IS_REMOTE_BACKEND) return;
+  inFlightCount += 1;
+  emitSyncState();
+  fn()
+    .then(() => {
+      if (dedupeKey) {
+        const idx = failedOps.findIndex((o) => o.id === dedupeKey);
+        if (idx >= 0) failedOps.splice(idx, 1);
+      }
+      if (failedOps.length === 0) {
+        lastError = null;
+        lastErrorLabel = null;
+      }
+      markSaved();
+    })
+    .catch((err) => {
+      queueFailedOp(
+        label,
+        err,
+        async () => {
+          await fn();
+          return true;
+        },
+        dedupeKey
+      );
+    })
+    .finally(() => {
+      inFlightCount = Math.max(0, inFlightCount - 1);
+      emitSyncState();
+    });
+}
+
+async function trackedCreate<T>(label: string, fn: () => Promise<T>, dedupeKey?: string): Promise<T | null> {
+  if (!IS_REMOTE_BACKEND) return null;
+  inFlightCount += 1;
+  emitSyncState();
+  try {
+    const result = await fn();
+    if (failedOps.length === 0) {
+      lastError = null;
+      lastErrorLabel = null;
+    }
+    markSaved();
+    return result;
+  } catch (err) {
+    queueFailedOp(
+      label,
+      err,
+      async () => {
+        await fn();
+        return true;
+      },
+      dedupeKey
+    );
+    return null;
+  } finally {
+    inFlightCount = Math.max(0, inFlightCount - 1);
+    emitSyncState();
+  }
+}
+
+export async function retryFailedSyncs(): Promise<{ succeeded: number; remaining: number }> {
+  if (!IS_REMOTE_BACKEND || failedOps.length === 0) return { succeeded: 0, remaining: 0 };
+  const snapshot = failedOps.splice(0, failedOps.length);
+  let succeeded = 0;
+  inFlightCount += 1;
+  emitSyncState();
+  try {
+    for (const op of snapshot) {
+      try {
+        await op.retry();
+        succeeded += 1;
+      } catch (err) {
+        queueFailedOp(op.label, err, op.retry, op.id);
+      }
+    }
+    if (failedOps.length === 0) {
+      lastError = null;
+      lastErrorLabel = null;
+      markSaved();
+    }
+  } finally {
+    inFlightCount = Math.max(0, inFlightCount - 1);
+    emitSyncState();
+  }
+  return { succeeded, remaining: failedOps.length };
 }
 
 // --- Remote Mutations ---
 
 export const backendSync = {
   updateSettings: (partial: { theme?: ThemeMode; language?: 'en' | 'ta'; ai_consent_given?: boolean }) =>
-    safeRun('settings', () => api.patch('/auth/settings/', partial)),
+    safeRun('settings', () => api.patch('/auth/settings/', partial), 'settings'),
 
   updateProfileAndPrefs: (data: Partial<OnboardingData>, markOnboarded = false) =>
-    safeRun('profile', async () => {
-      const jobs: Promise<unknown>[] = [];
-      if (markOnboarded || data.fullName !== undefined) {
-        const meBody: Record<string, unknown> = {};
-        if (markOnboarded) meBody.onboarding_completed = true;
-        if (data.fullName !== undefined) meBody.full_name = data.fullName;
-        jobs.push(api.patch('/auth/me/', meBody));
-      }
-      const profileBody: Record<string, unknown> = {};
-      if (data.headline !== undefined) profileBody.headline = data.headline;
-      if (data.education !== undefined) profileBody.education = data.education;
-      if (data.experienceLevel !== undefined) profileBody.experience_level = data.experienceLevel;
-      if (data.currentRole !== undefined) profileBody.current_role = data.currentRole;
-      if (data.desiredRole !== undefined) profileBody.desired_role = data.desiredRole;
-      if (data.technicalSkills !== undefined) profileBody.technical_skills = data.technicalSkills;
-      if (data.softSkills !== undefined) profileBody.soft_skills = data.softSkills;
-      if (data.preferredLocation !== undefined) profileBody.preferred_location = data.preferredLocation;
-      if (data.careerGoals !== undefined) profileBody.career_goals = data.careerGoals;
-      if (Object.keys(profileBody).length > 0) {
-        jobs.push(api.patch('/auth/profile/', profileBody));
-      }
-      const prefsBody: Record<string, unknown> = {};
-      if (data.preferredIndustry !== undefined) prefsBody.preferred_industry = data.preferredIndustry;
-      if (data.learningAvailability !== undefined) prefsBody.learning_availability = data.learningAvailability;
-      if (data.interviewConfidence !== undefined) prefsBody.interview_confidence = data.interviewConfidence;
-      if (Object.keys(prefsBody).length > 0) {
-        jobs.push(api.patch('/auth/preferences/', prefsBody));
-      }
-      await Promise.all(jobs);
-    }),
+    safeRun(
+      'profile',
+      async () => {
+        const jobs: Promise<unknown>[] = [];
+        if (markOnboarded || data.fullName !== undefined) {
+          const meBody: Record<string, unknown> = {};
+          if (markOnboarded) meBody.onboarding_completed = true;
+          if (data.fullName !== undefined) meBody.full_name = data.fullName;
+          jobs.push(api.patch('/auth/me/', meBody));
+        }
+        const profileBody: Record<string, unknown> = {};
+        if (data.headline !== undefined) profileBody.headline = data.headline;
+        if (data.education !== undefined) profileBody.education = data.education;
+        if (data.experienceLevel !== undefined) profileBody.experience_level = data.experienceLevel;
+        if (data.currentRole !== undefined) profileBody.current_role = data.currentRole;
+        if (data.desiredRole !== undefined) profileBody.desired_role = data.desiredRole;
+        if (data.technicalSkills !== undefined) profileBody.technical_skills = data.technicalSkills;
+        if (data.softSkills !== undefined) profileBody.soft_skills = data.softSkills;
+        if (data.preferredLocation !== undefined) profileBody.preferred_location = data.preferredLocation;
+        if (data.careerGoals !== undefined) profileBody.career_goals = data.careerGoals;
+        if (Object.keys(profileBody).length > 0) {
+          jobs.push(api.patch('/auth/profile/', profileBody));
+        }
+        const prefsBody: Record<string, unknown> = {};
+        if (data.preferredIndustry !== undefined) prefsBody.preferred_industry = data.preferredIndustry;
+        if (data.learningAvailability !== undefined) prefsBody.learning_availability = data.learningAvailability;
+        if (data.interviewConfidence !== undefined) prefsBody.interview_confidence = data.interviewConfidence;
+        if (Object.keys(prefsBody).length > 0) {
+          jobs.push(api.patch('/auth/preferences/', prefsBody));
+        }
+        await Promise.all(jobs);
+      },
+      'profile'
+    ),
 
   deleteAccount: () => safeRun('delete-account', () => api.delete('/auth/me/')),
 
-  createResume: async (r: Resume): Promise<Resume | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
+  createResume: (r: Resume): Promise<Resume | null> =>
+    trackedCreate('create-resume', async () => {
       const res = await api.post<Record<string, unknown>>('/resumes/', resumeToPayload(r));
       return mapResumeFromBackend(res.data);
-    } catch {
-      return null;
-    }
-  },
+    }),
 
   updateResume: (r: Resume) => {
     if (!isUuid(r.id)) return;
-    safeRun('resume-update', () => api.patch(`/resumes/${r.id}/`, resumeToPayload(r)));
+    safeRun('resume-update', () => api.patch(`/resumes/${r.id}/`, resumeToPayload(r)), `resume:${r.id}`);
   },
 
   deleteResume: (id: string) => {
@@ -557,9 +725,9 @@ export const backendSync = {
     safeRun('resume-delete', () => api.delete(`/resumes/${id}/`));
   },
 
-  saveResumeVersion: async (resumeId: string, label: string, snapshot: unknown): Promise<ResumeVersion | null> => {
-    if (!IS_REMOTE_BACKEND || !isUuid(resumeId)) return null;
-    try {
+  saveResumeVersion: (resumeId: string, label: string, snapshot: unknown): Promise<ResumeVersion | null> => {
+    if (!isUuid(resumeId)) return Promise.resolve(null);
+    return trackedCreate('resume-version', async () => {
       const res = await api.post<Record<string, unknown>>(`/resumes/${resumeId}/versions/`, { label, snapshot });
       const snap = (res.data.snapshot || {}) as {
         personal: Resume['personal'];
@@ -574,14 +742,11 @@ export const backendSync = {
         sections: snap.sections,
         style: snap.style,
       };
-    } catch {
-      return null;
-    }
+    });
   },
 
-  createATS: async (rec: ATSAnalysisRecord): Promise<ATSAnalysisRecord | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
+  createATS: (rec: ATSAnalysisRecord): Promise<ATSAnalysisRecord | null> =>
+    trackedCreate('ats-save', async () => {
       const res = await api.post<Record<string, unknown>>('/ats/', {
         resume: isUuid(rec.resumeId) ? rec.resumeId : null,
         source_name: rec.sourceName,
@@ -601,19 +766,15 @@ export const backendSync = {
         resume_snapshot: rec.resumeSnapshot,
       });
       return mapATSFromBackend(res.data);
-    } catch {
-      return null;
-    }
-  },
+    }),
 
   deleteATS: (id: string) => {
     if (!isUuid(id)) return;
     safeRun('ats-delete', () => api.delete(`/ats/${id}/`));
   },
 
-  createInterview: async (rec: InterviewSessionRecord): Promise<InterviewSessionRecord | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
+  createInterview: (rec: InterviewSessionRecord): Promise<InterviewSessionRecord | null> =>
+    trackedCreate('interview-save', async () => {
       const res = await api.post<Record<string, unknown>>('/interviews/', {
         mode: rec.config.mode,
         job_role: rec.config.jobRole,
@@ -626,33 +787,25 @@ export const backendSync = {
         report: rec.report,
       });
       return mapInterviewFromBackend(res.data);
-    } catch {
-      return null;
-    }
-  },
+    }),
 
-  createApplication: async (app: Omit<JobApplication, 'id'>): Promise<JobApplication | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
+  createApplication: (app: Omit<JobApplication, 'id'>): Promise<JobApplication | null> =>
+    trackedCreate('application-create', async () => {
       const res = await api.post<Record<string, unknown>>('/applications/', applicationToPayload(app));
       return mapApplicationFromBackend(res.data);
-    } catch {
-      return null;
-    }
-  },
+    }),
 
   updateApplication: (id: string, partial: Partial<JobApplication>) => {
     if (!isUuid(id)) return;
-    safeRun('app-update', () => api.patch(`/applications/${id}/`, applicationToPayload(partial)));
+    safeRun('application-update', () => api.patch(`/applications/${id}/`, applicationToPayload(partial)), `app:${id}`);
   },
 
   deleteApplication: (id: string) => {
     if (!isUuid(id)) return;
-    safeRun('app-delete', () => api.delete(`/applications/${id}/`));
+    safeRun('application-delete', () => api.delete(`/applications/${id}/`));
   },
 
-  saveCoverLetter: async (cl: CoverLetter): Promise<CoverLetter | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
+  saveCoverLetter: (cl: CoverLetter): Promise<CoverLetter | null> => {
     const payload = {
       title: cl.title,
       company: cl.company,
@@ -665,44 +818,45 @@ export const backendSync = {
       content: cl.content,
       versions: cl.versions || [],
     };
-    try {
-      const res = isUuid(cl.id)
-        ? await api.patch<Record<string, unknown>>(`/cover-letters/${cl.id}/`, payload)
-        : await api.post<Record<string, unknown>>('/cover-letters/', payload);
-      return mapCoverLetterFromBackend(res.data);
-    } catch {
-      return null;
-    }
+    return trackedCreate(
+      'cover-letter-save',
+      async () => {
+        const res = isUuid(cl.id)
+          ? await api.patch<Record<string, unknown>>(`/cover-letters/${cl.id}/`, payload)
+          : await api.post<Record<string, unknown>>('/cover-letters/', payload);
+        return mapCoverLetterFromBackend(res.data);
+      },
+      isUuid(cl.id) ? `cl:${cl.id}` : undefined
+    );
   },
 
   deleteCoverLetter: (id: string) => {
     if (!isUuid(id)) return;
-    safeRun('cl-delete', () => api.delete(`/cover-letters/${id}/`));
+    safeRun('cover-letter-delete', () => api.delete(`/cover-letters/${id}/`));
   },
 
-  bulkReplaceRoadmap: async (items: RoadmapMilestone[]): Promise<RoadmapMilestone[] | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
-      const res = await api.post<Array<Record<string, unknown>>>('/roadmap/bulk-replace/', {
-        items: items.map((m) => ({
-          title: m.title,
-          phase: m.phase,
-          duration_weeks: m.durationWeeks,
-          description: m.description,
-          deliverable: m.deliverable,
-          due_date: toDateOnly(m.dueDate),
-          completed: m.completed,
-        })),
-      });
-      return res.data.map(mapRoadmapFromBackend);
-    } catch {
-      return null;
-    }
-  },
+  bulkReplaceRoadmap: (items: RoadmapMilestone[]): Promise<RoadmapMilestone[] | null> =>
+    trackedCreate(
+      'roadmap-replace',
+      async () => {
+        const res = await api.post<Array<Record<string, unknown>>>('/roadmap/bulk-replace/', {
+          items: items.map((m) => ({
+            title: m.title,
+            phase: m.phase,
+            duration_weeks: m.durationWeeks,
+            description: m.description,
+            deliverable: m.deliverable,
+            due_date: toDateOnly(m.dueDate),
+            completed: m.completed,
+          })),
+        });
+        return res.data.map(mapRoadmapFromBackend);
+      },
+      'roadmap-bulk'
+    ),
 
-  createRoadmapMilestone: async (m: Omit<RoadmapMilestone, 'id'>): Promise<RoadmapMilestone | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
+  createRoadmapMilestone: (m: Omit<RoadmapMilestone, 'id'>): Promise<RoadmapMilestone | null> =>
+    trackedCreate('roadmap-create', async () => {
       const res = await api.post<Record<string, unknown>>('/roadmap/', {
         title: m.title,
         phase: m.phase,
@@ -713,10 +867,7 @@ export const backendSync = {
         completed: m.completed,
       });
       return mapRoadmapFromBackend(res.data);
-    } catch {
-      return null;
-    }
-  },
+    }),
 
   updateRoadmapMilestone: (id: string, partial: Partial<RoadmapMilestone>) => {
     if (!isUuid(id)) return;
@@ -728,7 +879,7 @@ export const backendSync = {
     if (partial.deliverable !== undefined) payload.deliverable = partial.deliverable;
     if (partial.dueDate !== undefined) payload.due_date = toDateOnly(partial.dueDate);
     if (partial.completed !== undefined) payload.completed = partial.completed;
-    safeRun('roadmap-update', () => api.patch(`/roadmap/${id}/`, payload));
+    safeRun('roadmap-update', () => api.patch(`/roadmap/${id}/`, payload), `rm:${id}`);
   },
 
   deleteRoadmapMilestone: (id: string) => {
@@ -736,9 +887,8 @@ export const backendSync = {
     safeRun('roadmap-delete', () => api.delete(`/roadmap/${id}/`));
   },
 
-  createSkillAttempt: async (a: SkillAssessmentAttempt): Promise<SkillAssessmentAttempt | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
+  createSkillAttempt: (a: SkillAssessmentAttempt): Promise<SkillAssessmentAttempt | null> =>
+    trackedCreate('assessment-save', async () => {
       const res = await api.post<Record<string, unknown>>('/assessments/', {
         track: a.track,
         difficulty: a.difficulty || 'Standard',
@@ -747,10 +897,7 @@ export const backendSync = {
         weak_topics: a.weakTopics,
       });
       return mapAssessmentFromBackend(res.data);
-    } catch {
-      return null;
-    }
-  },
+    }),
 
   syncCodingProgress: (state: {
     solvedProblemIds: string[];
@@ -758,24 +905,23 @@ export const backendSync = {
     practiceStreak: number;
     lastPracticeDate: string;
   }) =>
-    safeRun('coding-progress', () =>
-      api.patch('/coding-progress/me/', {
-        solved_slugs: state.solvedProblemIds,
-        bookmarked_slugs: state.bookmarkedProblemIds,
-        practice_streak: state.practiceStreak,
-        last_practice_date: state.lastPracticeDate,
-      })
+    safeRun(
+      'coding-progress',
+      () =>
+        api.patch('/coding-progress/me/', {
+          solved_slugs: state.solvedProblemIds,
+          bookmarked_slugs: state.bookmarkedProblemIds,
+          practice_streak: state.practiceStreak,
+          last_practice_date: state.lastPracticeDate,
+        }),
+      'coding-progress'
     ),
 
-  createConversation: async (conv: { mode: CopilotMode; title: string }): Promise<CopilotConversation | null> => {
-    if (!IS_REMOTE_BACKEND) return null;
-    try {
+  createConversation: (conv: { mode: CopilotMode; title: string }): Promise<CopilotConversation | null> =>
+    trackedCreate('conversation-create', async () => {
       const res = await api.post<Record<string, unknown>>('/ai/conversations/', conv);
       return mapConversationFromBackend(res.data);
-    } catch {
-      return null;
-    }
-  },
+    }),
 
   updateConversation: (id: string, partial: Partial<CopilotConversation>) => {
     if (!isUuid(id)) return;
@@ -791,17 +937,17 @@ export const backendSync = {
     if (partial.attachedJobDescription !== undefined) {
       payload.attached_job_description = partial.attachedJobDescription || '';
     }
-    safeRun('conv-update', () => api.patch(`/ai/conversations/${id}/`, payload));
+    safeRun('conversation-update', () => api.patch(`/ai/conversations/${id}/`, payload), `conv:${id}`);
   },
 
   deleteConversation: (id: string) => {
     if (!isUuid(id)) return;
-    safeRun('conv-delete', () => api.delete(`/ai/conversations/${id}/`));
+    safeRun('conversation-delete', () => api.delete(`/ai/conversations/${id}/`));
   },
 
   addConversationMessage: (convId: string, role: 'user' | 'assistant', content: string) => {
     if (!isUuid(convId)) return;
-    safeRun('conv-msg', () => api.post(`/ai/conversations/${convId}/messages/`, { role, content }));
+    safeRun('conversation-message', () => api.post(`/ai/conversations/${convId}/messages/`, { role, content }));
   },
 
   updatePortfolio: (partial: Partial<PortfolioConfig>) => {
@@ -823,7 +969,7 @@ export const backendSync = {
     if (partial.featuredResumeId !== undefined) {
       payload.featured_resume_id = isUuid(partial.featuredResumeId) ? partial.featuredResumeId : null;
     }
-    safeRun('portfolio', () => api.patch('/portfolios/me/', payload));
+    safeRun('portfolio', () => api.patch('/portfolios/me/', payload), 'portfolio');
   },
 
   addNotification: (title: string, detail: string) =>

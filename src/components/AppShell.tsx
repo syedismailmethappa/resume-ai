@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   Award,
   BarChart3,
   Bell,
   Bot,
   Briefcase,
+  Check,
   Code2,
   FileSearch,
   FileText,
   Globe,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Mail,
   Map,
@@ -19,6 +22,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  RefreshCw,
   Search,
   Settings,
   Sun,
@@ -27,6 +31,8 @@ import {
 import { BrandMark } from './BrandMark';
 import { CommandPalette } from './CommandPalette';
 import { useAppStore } from '@/src/store/useAppStore';
+import { IS_REMOTE_BACKEND } from '@/src/lib/api';
+import { getSyncState, retryFailedSyncs, subscribeSyncState, type SyncState } from '@/src/lib/backendSync';
 import { cn, formatRelativeTime } from '@/src/lib/utils';
 
 const NAV_ITEMS = [
@@ -63,9 +69,27 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [syncState, setSyncState] = useState<SyncState>(() => getSyncState());
 
   const user = accounts.find((a) => a.id === currentUserId);
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  useEffect(() => {
+    if (!IS_REMOTE_BACKEND) return;
+    return subscribeSyncState(setSyncState);
+  }, []);
+
+  useEffect(() => {
+    if (!IS_REMOTE_BACKEND) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (syncState.inFlight > 0 || syncState.failedCount > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [syncState.inFlight, syncState.failedCount]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -223,6 +247,29 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {IS_REMOTE_BACKEND && syncState.status === 'saving' && (
+              <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A3B8]">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Saving…
+              </span>
+            )}
+            {IS_REMOTE_BACKEND && syncState.status === 'saved' && (
+              <span className="hidden md:inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+                <Check className="w-3.5 h-3.5" />
+                Saved
+              </span>
+            )}
+            {IS_REMOTE_BACKEND && syncState.status === 'error' && (
+              <button
+                onClick={() => void retryFailedSyncs()}
+                title={syncState.lastError || 'Save failed. Click to retry.'}
+                className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20 cursor-pointer whitespace-nowrap"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>Sync failed ({syncState.failedCount}) · Retry</span>
+                <RefreshCw className="w-3 h-3" />
+              </button>
+            )}
             <button
               onClick={() => setPaletteOpen(true)}
               className="hidden sm:inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218] text-xs text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white cursor-pointer whitespace-nowrap"
@@ -295,6 +342,28 @@ export function AppShell() {
             </div>
           </div>
         </header>
+
+        {IS_REMOTE_BACKEND && syncState.status === 'error' && (
+          <div
+            role="alert"
+            className="px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-2 bg-rose-50 dark:bg-rose-950/50 border-b border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span className="truncate">
+                Changes could not be saved ({syncState.failedCount} pending)
+                {syncState.lastError ? `: ${syncState.lastError}` : '.'}
+              </span>
+            </div>
+            <button
+              onClick={() => void retryFailedSyncs()}
+              className="inline-flex items-center gap-1 font-semibold underline hover:no-underline cursor-pointer shrink-0"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Retry now
+            </button>
+          </div>
+        )}
 
         <main className="flex-1 min-w-0">
           <Outlet />

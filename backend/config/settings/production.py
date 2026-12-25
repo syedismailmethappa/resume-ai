@@ -19,6 +19,14 @@ if not database_url:
 if not database_url.startswith(("postgres://", "postgresql://")):
     raise ImproperlyConfigured("DATABASE_URL must be a PostgreSQL connection string in production.")
 
+unpooled_url = os.getenv("DATABASE_URL_UNPOOLED", "").strip()
+if unpooled_url and not unpooled_url.startswith(("postgres://", "postgresql://")):
+    raise ImproperlyConfigured("DATABASE_URL_UNPOOLED must be a PostgreSQL connection string when provided.")
+
+# Keep billing disabled in free testing mode unless explicitly enabled via env
+ENABLE_BILLING = os.getenv("ENABLE_BILLING", "false").lower() == "true"
+ENABLE_EMAIL_DELIVERY = os.getenv("ENABLE_EMAIL_DELIVERY", "false").lower() == "true"
+
 # HTTPS proxy handling for Render
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True

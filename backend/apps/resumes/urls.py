@@ -21,6 +21,13 @@ def validate_resume_upload(uploaded_file):
     max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     if uploaded_file.size > max_bytes:
         raise ValidationError(f"File exceeds {settings.MAX_UPLOAD_SIZE_MB}MB upload limit.")
+    pos = uploaded_file.tell()
+    header = uploaded_file.read(8)
+    uploaded_file.seek(pos)
+    if name.endswith(".pdf") and not header.startswith(b"%PDF-"):
+        raise ValidationError("Uploaded PDF does not have a valid PDF file header.")
+    if name.endswith(".docx") and not header.startswith(b"PK\x03\x04"):
+        raise ValidationError("Uploaded DOCX does not have a valid Office archive header.")
 
 
 def extract_text_in_memory(uploaded_file) -> str:

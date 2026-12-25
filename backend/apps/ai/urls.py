@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from apps.core.permissions import IsOwner
-from .gemini_service import AIServiceError, extract_pdf_text_in_memory, generate_text
+from .gemini_service import AIServiceError, extract_pdf_text_in_memory, generate_text, get_gemini_diagnostics
 from .models import AIConversation, AIMessage, AIUsageLog
 
 
@@ -60,6 +60,15 @@ class AIUsageView(APIView):
     def get(self, request):
         total = AIUsageLog.objects.filter(user=request.user, succeeded=True).count()
         return Response({"total_requests": total})
+
+
+class AIDiagnosticsView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ai"
+
+    def get(self, request):
+        check_live = request.query_params.get("live") == "1"
+        return Response(get_gemini_diagnostics(check_connectivity=check_live))
 
 
 # 1. Contextual Resume AI Writing Assistant
@@ -476,6 +485,7 @@ urlpatterns = [
         name="ai-conversation-messages",
     ),
     path("usage/", AIUsageView.as_view(), name="ai-usage"),
+    path("diagnostics/", AIDiagnosticsView.as_view(), name="ai-diagnostics"),
     # All 13 Gemini endpoints migrated from server.ts
     path("resume-assist/", ResumeAssistView.as_view(), name="ai-resume-assist"),
     path("extract-pdf/", ExtractPDFView.as_view(), name="ai-extract-pdf"),
