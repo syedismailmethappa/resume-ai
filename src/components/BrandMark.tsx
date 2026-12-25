@@ -6,7 +6,7 @@ interface BrandMarkProps {
 }
 
 /**
- * Original Isma mark combining a compass diamond,
+ * Original IsmaCareer AI mark combining a compass diamond,
  * upward trajectory arrow, and minimal center node.
  */
 export function BrandMark({ className, size = 28 }: BrandMarkProps) {

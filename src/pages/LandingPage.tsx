@@ -120,7 +120,7 @@ const SAMPLE_PREVIEW_RESUME: Resume = {
 
 const FAQ_ITEMS = [
   {
-    q: 'Does Isma invent skills or metrics on my resume?',
+    q: 'Does IsmaCareer AI invent skills or metrics on my resume?',
     a: 'No. Every writing action and ATS suggestion strictly restructures and sharpens facts already present in your input. Changes always appear side-by-side and require your explicit approval.',
   },
   {
@@ -175,7 +175,7 @@ export function LandingPage() {
           <Link to="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
             <BrandMark size={28} />
             <span className="font-display font-bold text-base tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
-              Isma
+              IsmaCareer AI
             </span>
           </Link>
 
@@ -232,7 +232,7 @@ export function LandingPage() {
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             <div className="lg:col-span-6">
               <p className="text-xs font-semibold tracking-wide text-[#0284C7] dark:text-[#7DD3FC] mb-4">
-                Welcome to Isma
+                Welcome to IsmaCareer AI
               </p>
               <h1
                 className="font-display font-bold tracking-tight text-[#0B1120] dark:text-[#F1F5F9] leading-[1.08]"
@@ -241,7 +241,7 @@ export function LandingPage() {
                 One simple process for your whole job search.
               </h1>
               <p className="mt-5 text-base leading-relaxed text-[#334155] dark:text-[#CBD5E1] max-w-xl">
-                With Isma, you move forward in four clear steps: build your resume, check how well it fits the role, practice for interviews and coding rounds, and track every application in one sleek workspace.
+                With IsmaCareer AI, you move forward in four clear steps: build your resume, check how well it fits the role, practice for interviews and coding rounds, and track every application in one sleek workspace.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -252,7 +252,7 @@ export function LandingPage() {
                   </Button>
                 </Link>
                 <Button variant="outline" size="lg" onClick={handleOpenDemo}>
-                  Explore Isma
+                  Explore IsmaCareer AI
                 </Button>
               </div>
               <p className="mt-5 text-xs text-[#52637A] dark:text-[#7DD3FC]">
@@ -265,7 +265,7 @@ export function LandingPage() {
               <div className="rounded-xl border border-[#C8D6E8] dark:border-[#1E2D4A] bg-[#F8FBFF]/92 dark:bg-[#0A1020]/90 shadow-2xl overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-[#C8D6E8]/75 dark:border-[#1E2D4A] flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
-                    Using Isma in 4 easy steps
+                    Using IsmaCareer AI in 4 easy steps
                   </span>
                   <div className="flex items-center gap-1">
                     {PROCESS_STEPS.map((item) => (
@@ -456,7 +456,7 @@ export function LandingPage() {
           <div className="max-w-xl mb-12">
             <h2 className="font-display text-3xl font-bold tracking-tight">Simple, transparent plans</h2>
             <p className="mt-2 text-sm text-[#334155] dark:text-[#CBD5E1]">
-              Explore core workflows right away in Isma.
+              Explore core workflows right away in IsmaCareer AI.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
@@ -541,7 +541,7 @@ export function LandingPage() {
       <section className="border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#E2E8F2]/55 dark:bg-[#0A1020]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-            Ready to start with Isma?
+            Ready to start with IsmaCareer AI?
           </h2>
           <p className="mt-3 text-sm text-[#334155] dark:text-[#CBD5E1] max-w-md mx-auto">
             Create your first resume or run a practice interview in minutes.
@@ -567,7 +567,7 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#334155] dark:text-[#CBD5E1]">
           <div className="flex items-center gap-2">
             <BrandMark size={20} />
-            <span className="font-semibold text-[#0B1120] dark:text-[#F1F5F9]">Isma</span>
+            <span className="font-semibold text-[#0B1120] dark:text-[#F1F5F9]">IsmaCareer AI</span>
             <span>·</span>
             <span>© {new Date().getFullYear()}</span>
           </div>

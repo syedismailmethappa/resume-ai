@@ -126,7 +126,7 @@ export function AppShell() {
           <BrandMark size={26} />
           {!sidebarCollapsed && (
             <span className="font-display font-bold text-sm tracking-tight text-[#0B1120] dark:text-[#F1F5F9] whitespace-nowrap truncate">
-              Isma
+              IsmaCareer AI
             </span>
           )}
         </Link>
@@ -239,7 +239,7 @@ export function AppShell() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="text-sm font-medium text-[#52637A] dark:text-[#CBD5E1] truncate whitespace-nowrap">
-              <span className="hidden sm:inline">Isma / </span>
+              <span className="hidden sm:inline">IsmaCareer AI / </span>
               <span className="text-[#0B1120] dark:text-[#F1F5F9] font-semibold">
                 {activeNav?.label || 'Overview'}
               </span>

@@ -113,7 +113,7 @@ export function AuthPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#050811]/92 via-[#0A1020]/38 to-[#050811]/20 p-10 flex flex-col justify-between">
           <Link to="/" className="flex items-center gap-2.5 text-white w-fit">
             <BrandMark size={30} />
-            <span className="font-display font-bold text-lg tracking-tight">Isma</span>
+            <span className="font-display font-bold text-lg tracking-tight">IsmaCareer AI</span>
           </Link>
           <div className="max-w-md text-white">
             <h2 className="font-display text-3xl font-bold leading-tight">
@@ -139,7 +139,7 @@ export function AuthPage() {
 
           <div className="flex lg:hidden items-center gap-2.5 mb-6">
             <BrandMark size={26} />
-            <span className="font-display font-bold text-base">Isma</span>
+            <span className="font-display font-bold text-base">IsmaCareer AI</span>
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
@@ -266,7 +266,7 @@ export function AuthPage() {
               </>
             ) : (
               <>
-                New to Isma?{' '}
+                New to IsmaCareer AI?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
