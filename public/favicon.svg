@@ -1,0 +1,18 @@
+<svg width="64" height="64" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A1020" />
+      <stop offset="100%" stop-color="#050811" />
+    </linearGradient>
+    <linearGradient id="isma-grad" x1="6" y1="30" x2="30" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="52%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="9" fill="url(#bg-grad)" />
+  <rect x="1.25" y="1.25" width="33.5" height="33.5" rx="7.75" stroke="url(#isma-grad)" stroke-opacity="0.7" stroke-width="1.25" />
+  <circle cx="18" cy="18" r="10.25" stroke="#38BDF8" stroke-opacity="0.32" stroke-width="1" />
+  <path d="M18 7.5L23.5 24.5L18 21.1L12.5 24.5L18 7.5Z" fill="url(#isma-grad)" />
+  <circle cx="18" cy="18.2" r="2" fill="#050811" />
+</svg>

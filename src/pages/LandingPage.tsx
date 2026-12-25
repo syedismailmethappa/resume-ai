@@ -3,10 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   ChevronDown,
+  GraduationCap,
   Moon,
+  Sparkles,
   Sun,
+  Trophy,
 } from 'lucide-react';
 import { BrandMark } from '@/src/components/BrandMark';
 import { Button } from '@/src/components/ui';
@@ -14,48 +18,61 @@ import { RESUME_TEMPLATES } from '@/src/data/templates';
 import { ResumeDocument } from '@/src/components/ResumeDocument';
 import { useAppStore } from '@/src/store/useAppStore';
 import { DEMO_MODE_ENABLED } from '@/src/lib/api';
+import dreamAchieveMapImg from '@/src/assets/images/dream_achieve_map_1798197533404.jpg';
 import type { Resume } from '@/src/types';
 
-const PROCESS_STEPS = [
+const DREAM_STAGES = [
   {
     id: 0,
-    num: '1',
-    short: 'Build',
-    title: 'Build your resume',
-    summary: 'Add your details once and choose from 20 clean templates.',
+    num: '01',
+    short: 'Past Studies',
+    phase: 'Your Foundation',
+    title: 'Past Studies & Early Learning',
+    summary: 'Subjects, grades, and early strengths',
     detail:
-      'Write or import your experience, organize sections, and export a crisp PDF or Word file ready to send.',
-    note: 'You stay in full control of every word.',
+      'Capture what you studied in school, favorite subjects, certifications, and early achievements so nothing you worked hard for gets forgotten.',
+    highlights: ['School & core subjects', 'Early certificates', 'Personal interests'],
+    pinStyle: { left: '17%', top: '76%' },
+    icon: BookOpen,
   },
   {
     id: 1,
-    num: '2',
-    short: 'Match',
-    title: 'Check your job match',
-    summary: 'Compare your resume against any job description.',
+    num: '02',
+    short: 'College Journey',
+    phase: 'Degree & Projects',
+    title: 'College Years & Hands-On Work',
+    summary: 'Degree, labs, projects, and internships',
     detail:
-      'See matched skills, spot missing keywords, and get simple suggestions to align your resume before applying.',
-    note: 'Clear weights with no invented facts.',
+      'Turn your college degree, final-year project, hackathons, internships, and club roles into clear proof of what you can actually build.',
+    highlights: ['Projects & hackathons', 'Internships & workshops', 'Core tech skills'],
+    pinStyle: { left: '38%', top: '57%' },
+    icon: GraduationCap,
   },
   {
     id: 2,
-    num: '3',
-    short: 'Practice',
-    title: 'Practice interviews & coding',
-    summary: 'Prepare with mock Q&A and coding challenges.',
+    num: '03',
+    short: 'Career Prep',
+    phase: 'With IsmaCareer AI',
+    title: 'Resume, Match & Practice',
+    summary: 'ATS check, mock interviews, and coding',
     detail:
-      'Answer role-specific questions in English or Tamil (text or voice) and run safe JavaScript coding tests in your browser.',
-    note: 'Transcript-only feedback focused on clarity.',
+      'Organize your past and college achievements into 20 clean templates, check job fit, practice English or Tamil interviews, and sharpen coding skills.',
+    highlights: ['20 resume templates', 'ATS keyword match', 'Mock interviews & code'],
+    pinStyle: { left: '59%', top: '40%' },
+    icon: Sparkles,
   },
   {
     id: 3,
-    num: '4',
-    short: 'Track',
-    title: 'Track every application',
-    summary: 'Keep every role, deadline, and milestone in one place.',
+    num: '04',
+    short: 'Dream Achieved',
+    phase: 'Your Goal',
+    title: 'Dream Role Achieved',
+    summary: 'Track applications and reach your target',
     detail:
-      'Move applications across your board, follow a simple weekly roadmap, and export a portfolio link when ready.',
-    note: 'Stay organized from first click to offer.',
+      'Track every application from first click to offer, share your portfolio, and keep stepping forward toward the career you dreamed of.',
+    highlights: ['Application pipeline', 'Portfolio & roadmap', 'Offer achieved'],
+    pinStyle: { left: '80%', top: '22%' },
+    icon: Trophy,
   },
 ];
 
@@ -165,7 +182,8 @@ export function LandingPage() {
     navigate('/app');
   };
 
-  const currentStep = PROCESS_STEPS[activeStep] || PROCESS_STEPS[0];
+  const currentStep = DREAM_STAGES[activeStep] || DREAM_STAGES[0];
+  const CurrentIcon = currentStep.icon;
 
   return (
     <div className="min-h-screen bg-[#EEF3F9] dark:bg-[#050811] text-[#0B1120] dark:text-[#F1F5F9]">
@@ -225,122 +243,207 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Simple Opening Interface explaining the process */}
+      {/* Opening Interface: Visual Dream Achievement Map */}
       <section id="start" className="relative overflow-hidden border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
         <div className="hero-mesh absolute inset-0 pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-24">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            <div className="lg:col-span-6">
-              <p className="text-xs font-semibold tracking-wide text-[#0284C7] dark:text-[#7DD3FC] mb-4">
-                Welcome to IsmaCareer AI
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 lg:pt-16 lg:pb-20">
+          {/* Concise Header Row */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold tracking-wide text-[#0284C7] dark:text-[#7DD3FC] mb-3">
+                IsmaCareer AI · Dream Achievement Map
               </p>
               <h1
                 className="font-display font-bold tracking-tight text-[#0B1120] dark:text-[#F1F5F9] leading-[1.08]"
-                style={{ fontSize: 'clamp(2.35rem, 4.2vw, 3.65rem)' }}
+                style={{ fontSize: 'clamp(2.15rem, 3.8vw, 3.35rem)' }}
               >
-                One simple process for your whole job search.
+                Turn your past studies &amp; college journey into your dream career.
               </h1>
-              <p className="mt-5 text-base leading-relaxed text-[#334155] dark:text-[#CBD5E1] max-w-xl">
-                With IsmaCareer AI, you move forward in four clear steps: build your resume, check how well it fits the role, practice for interviews and coding rounds, and track every application in one sleek workspace.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/auth?mode=signup">
-                  <Button size="lg">
-                    Start Free
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </Link>
-                <Button variant="outline" size="lg" onClick={handleOpenDemo}>
-                  Explore IsmaCareer AI
-                </Button>
-              </div>
-              <p className="mt-5 text-xs text-[#52637A] dark:text-[#7DD3FC]">
-                20 resume templates · ATS keyword checks · English &amp; Tamil interviews
+              <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#334155] dark:text-[#CBD5E1] max-w-xl">
+                See everything in one visual path: what you studied before, what you built in college, how you prepare next, and the dream role you are working to achieve.
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link to="/auth?mode=signup">
+                <Button size="lg">
+                  Start Your Map
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+              <Button variant="outline" size="lg" onClick={handleOpenDemo}>
+                Explore IsmaCareer AI
+              </Button>
+            </div>
+          </div>
 
-            {/* Simple 4-Step Process Card */}
-            <div className="lg:col-span-6">
-              <div className="rounded-xl border border-[#C8D6E8] dark:border-[#1E2D4A] bg-[#F8FBFF]/92 dark:bg-[#0A1020]/90 shadow-2xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#C8D6E8]/75 dark:border-[#1E2D4A] flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
-                    Using IsmaCareer AI in 4 easy steps
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {PROCESS_STEPS.map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setActiveStep(item.id)}
-                        className={`px-2.5 py-1 text-[11px] font-medium rounded-md whitespace-nowrap cursor-pointer transition-colors ${
-                          activeStep === item.id
-                            ? 'bg-[#0284C7] text-white'
-                            : 'text-[#334155] dark:text-[#CBD5E1] hover:bg-[#E2E8F2] dark:hover:bg-[#0F172A]'
+          {/* Interactive Dream Achievement Map Card */}
+          <div className="rounded-2xl border border-[#C8D6E8] dark:border-[#1E2D4A] bg-[#F8FBFF]/92 dark:bg-[#0A1020]/90 shadow-2xl shadow-cyan-500/10 overflow-hidden">
+            {/* Map Top Bar */}
+            <div className="px-5 py-3 border-b border-[#C8D6E8]/75 dark:border-[#1E2D4A] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#0B1120] dark:text-[#F1F5F9]">
+                <span>Visual Career Workflow</span>
+                <span className="text-[#52637A] dark:text-[#7DD3FC] font-normal">
+                  · Past Studies → College → Career Prep → Dream Achieved
+                </span>
+              </div>
+              <span className="text-[11px] font-mono-code text-[#52637A] dark:text-[#94A3B8]">
+                Click any milestone on the map
+              </span>
+            </div>
+
+            {/* Illustrated 16:9 Map with Interactive Waypoints */}
+            <div className="w-full bg-[#050811]">
+              <div className="relative aspect-[16/9] max-w-[1040px] mx-auto w-full overflow-hidden">
+                <img
+                  src={dreamAchieveMapImg}
+                  alt="Visual Dream Achievement Map from past studies and college years through career preparation to achieving your dream role"
+                  className="w-full h-full object-contain object-center select-none"
+                />
+                {/* Subtle edge blend into surrounding dark obsidian frame */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050811]/60 via-transparent to-[#050811]/20 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#050811]/45 via-transparent to-[#050811]/45 pointer-events-none" />
+
+              {/* Interactive Glowing Waypoint Pins */}
+              {DREAM_STAGES.map((stage) => {
+                const isActive = stage.id === activeStep;
+                const Icon = stage.icon;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onClick={() => setActiveStep(stage.id)}
+                    style={stage.pinStyle}
+                    aria-label={`View step ${stage.num}: ${stage.title}`}
+                    aria-pressed={isActive}
+                    className="hidden sm:flex absolute -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 group cursor-pointer focus:outline-none z-10"
+                  >
+                    <span
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap backdrop-blur-md border transition-all duration-200 ${
+                        isActive
+                          ? 'bg-[#0284C7]/90 border-[#22D3EE] text-white shadow-lg shadow-cyan-400/30 -translate-y-0.5'
+                          : 'bg-[#050811]/80 border-[#1E2D4A] text-[#CBD5E1] group-hover:border-[#22D3EE]/70 group-hover:text-white'
+                      }`}
+                    >
+                      <span className="font-mono-code mr-1.5 opacity-80">{stage.num}</span>
+                      {stage.short}
+                    </span>
+                    <span className="relative flex items-center justify-center">
+                      {isActive && (
+                        <span className="absolute w-10 h-10 rounded-full bg-[#22D3EE]/35 animate-ping" />
+                      )}
+                      <span
+                        className={`relative w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-200 ${
+                          isActive
+                            ? 'bg-[#22D3EE] border-white text-[#050811] scale-110 shadow-lg shadow-cyan-400/50'
+                            : 'bg-[#0A1020]/90 border-[#38BDF8]/70 text-[#7DD3FC] group-hover:scale-105 group-hover:bg-[#0284C7] group-hover:text-white'
                         }`}
                       >
-                        {item.short}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
 
-                <div className="p-6 space-y-5">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentStep.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-white/80 dark:bg-[#0F172A] p-5"
-                    >
-                      <div className="text-xs font-mono-code font-semibold text-[#0284C7] dark:text-[#7DD3FC] mb-1">
-                        Step {currentStep.num} of 4
-                      </div>
-                      <h2 className="font-display text-xl font-bold text-[#0B1120] dark:text-[#F1F5F9]">
-                        {currentStep.title}
-                      </h2>
-                      <p className="mt-2 text-sm text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
-                        {currentStep.detail}
-                      </p>
-                      <p className="mt-3 text-xs text-[#52637A] dark:text-[#7DD3FC]">
-                        {currentStep.note}
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  <div className="divide-y divide-[#C8D6E8]/65 dark:divide-[#1E2D4A]/80">
-                    {PROCESS_STEPS.map((item) => {
-                      const isCurrent = item.id === activeStep;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => setActiveStep(item.id)}
-                          className={`w-full py-3 px-2 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors rounded-md ${
-                            isCurrent
-                              ? 'text-[#0B1120] dark:text-white font-semibold'
-                              : 'text-[#334155] dark:text-[#CBD5E1] hover:text-[#0B1120] dark:hover:text-white'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span
-                              className={`font-mono-code text-xs shrink-0 ${
-                                isCurrent ? 'text-[#0284C7] dark:text-[#22D3EE]' : 'text-[#52637A] dark:text-[#7DD3FC]'
-                              }`}
-                            >
-                              0{item.num}
-                            </span>
-                            <span className="text-sm truncate">{item.title}</span>
-                          </div>
-                          <span className="text-xs text-[#52637A] dark:text-[#7DD3FC] hidden sm:inline truncate">
-                            {item.summary}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+              {/* Bottom corner quiet goal label */}
+              <div className="hidden md:flex absolute bottom-4 left-5 right-5 items-center justify-between pointer-events-none text-[11px] font-mono-code text-[#CBD5E1]/90">
+                <span>START · What you have done</span>
+                <span className="text-[#7DD3FC]">GOAL · What you will achieve</span>
               </div>
+              </div>
+            </div>
+
+            {/* 4-Stage Milestone Selector Strip */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-[#C8D6E8]/75 dark:border-[#1E2D4A] divide-x divide-y lg:divide-y-0 divide-[#C8D6E8]/65 dark:divide-[#1E2D4A]">
+              {DREAM_STAGES.map((stage) => {
+                const isActive = stage.id === activeStep;
+                const Icon = stage.icon;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onClick={() => setActiveStep(stage.id)}
+                    className={`p-4 text-left transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#06B6D4]/12 dark:bg-[#0C2138]/80'
+                        : 'hover:bg-[#E2E8F2]/65 dark:hover:bg-[#0F172A]/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span
+                        className={`font-mono-code text-xs font-semibold ${
+                          isActive ? 'text-[#0284C7] dark:text-[#22D3EE]' : 'text-[#52637A] dark:text-[#7DD3FC]'
+                        }`}
+                      >
+                        {stage.num}
+                      </span>
+                      <Icon
+                        className={`w-4 h-4 ${
+                          isActive ? 'text-[#0284C7] dark:text-[#22D3EE]' : 'text-[#52637A] dark:text-[#94A3B8]'
+                        }`}
+                      />
+                    </div>
+                    <div className="text-sm font-semibold text-[#0B1120] dark:text-[#F1F5F9]">
+                      {stage.short}
+                    </div>
+                    <div className="mt-0.5 text-xs text-[#334155] dark:text-[#CBD5E1] line-clamp-1">
+                      {stage.summary}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Milestone Detail Bar */}
+            <div className="p-5 sm:p-6 border-t border-[#C8D6E8]/75 dark:border-[#1E2D4A] bg-white/65 dark:bg-[#0F172A]/75">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentStep.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18 }}
+                  className="flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                >
+                  <div className="max-w-3xl">
+                    <div className="flex items-center gap-2 text-xs font-mono-code font-semibold text-[#0284C7] dark:text-[#22D3EE] mb-1">
+                      <CurrentIcon className="w-3.5 h-3.5" />
+                      <span>
+                        Step {currentStep.num} · {currentStep.phase}
+                      </span>
+                    </div>
+                    <h2 className="font-display text-xl font-bold text-[#0B1120] dark:text-[#F1F5F9]">
+                      {currentStep.title}
+                    </h2>
+                    <p className="mt-1.5 text-sm text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
+                      {currentStep.detail}
+                    </p>
+                    <p className="mt-2.5 text-xs text-[#52637A] dark:text-[#7DD3FC]">
+                      {currentStep.highlights.join(' · ')}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    {activeStep < DREAM_STAGES.length - 1 ? (
+                      <Button
+                        variant="outline"
+                        size="md"
+                        onClick={() => setActiveStep((prev) => (prev + 1) % DREAM_STAGES.length)}
+                      >
+                        Next: {DREAM_STAGES[activeStep + 1].short}
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    ) : (
+                      <Link to="/auth?mode=signup">
+                        <Button size="md">
+                          Build Your Dream Map
+                          <ArrowRight className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>
