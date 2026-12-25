@@ -643,7 +643,7 @@ export const useAppStore = create<AppState>()(
       notifications: [
         {
           id: 'notif_welcome',
-          title: 'Welcome to IsmaCareer AI',
+          title: 'Welcome to IsmaAI Career',
           detail: 'Start by polishing a resume in Resume Studio or running an ATS check.',
           createdAt: new Date().toISOString(),
           read: false,
@@ -762,7 +762,7 @@ export const useAppStore = create<AppState>()(
                 }
               }
             }
-            get().logActivity('Created IsmaCareer AI account', 'Account');
+            get().logActivity('Created IsmaAI Career account', 'Account');
             return { ok: true };
           } catch (err) {
             return { ok: false, error: getApiErrorMessage(err) };
@@ -821,7 +821,7 @@ export const useAppStore = create<AppState>()(
           roadmap: [],
           skillAttempts: [],
           copilotMessages: [],
-          activity: [{ id: uid('act'), action: 'Created IsmaCareer AI account', category: 'Account', createdAt: now }],
+          activity: [{ id: uid('act'), action: 'Created IsmaAI Career account', category: 'Account', createdAt: now }],
         }));
         return { ok: true };
       },

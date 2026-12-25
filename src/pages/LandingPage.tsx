@@ -52,7 +52,7 @@ const DREAM_STAGES = [
     id: 2,
     num: '03',
     short: 'Career Prep',
-    phase: 'With IsmaCareer AI',
+    phase: 'With IsmaAI Career',
     title: 'Resume, Match & Practice',
     summary: 'ATS check, mock interviews, and coding',
     detail:
@@ -137,7 +137,7 @@ const SAMPLE_PREVIEW_RESUME: Resume = {
 
 const FAQ_ITEMS = [
   {
-    q: 'Does IsmaCareer AI invent skills or metrics on my resume?',
+    q: 'Does IsmaAI Career invent skills or metrics on my resume?',
     a: 'No. Every writing action and ATS suggestion strictly restructures and sharpens facts already present in your input. Changes always appear side-by-side and require your explicit approval.',
   },
   {
@@ -193,7 +193,7 @@ export function LandingPage() {
           <Link to="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
             <BrandMark size={28} />
             <span className="font-display font-bold text-base tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
-              IsmaCareer AI
+              IsmaAI Career
             </span>
           </Link>
 
@@ -251,7 +251,7 @@ export function LandingPage() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold tracking-wide text-[#0284C7] dark:text-[#7DD3FC] mb-3">
-                IsmaCareer AI · Dream Achievement Map
+                IsmaAI Career · Dream Achievement Map
               </p>
               <h1
                 className="font-display font-bold tracking-tight text-[#0B1120] dark:text-[#F1F5F9] leading-[1.08]"
@@ -271,7 +271,7 @@ export function LandingPage() {
                 </Button>
               </Link>
               <Button variant="outline" size="lg" onClick={handleOpenDemo}>
-                Explore IsmaCareer AI
+                Explore IsmaAI Career
               </Button>
             </div>
           </div>
@@ -559,7 +559,7 @@ export function LandingPage() {
           <div className="max-w-xl mb-12">
             <h2 className="font-display text-3xl font-bold tracking-tight">Simple, transparent plans</h2>
             <p className="mt-2 text-sm text-[#334155] dark:text-[#CBD5E1]">
-              Explore core workflows right away in IsmaCareer AI.
+              Explore core workflows right away in IsmaAI Career.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
@@ -644,7 +644,7 @@ export function LandingPage() {
       <section className="border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#E2E8F2]/55 dark:bg-[#0A1020]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-            Ready to start with IsmaCareer AI?
+            Ready to start with IsmaAI Career?
           </h2>
           <p className="mt-3 text-sm text-[#334155] dark:text-[#CBD5E1] max-w-md mx-auto">
             Create your first resume or run a practice interview in minutes.
@@ -670,7 +670,7 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#334155] dark:text-[#CBD5E1]">
           <div className="flex items-center gap-2">
             <BrandMark size={20} />
-            <span className="font-semibold text-[#0B1120] dark:text-[#F1F5F9]">IsmaCareer AI</span>
+            <span className="font-semibold text-[#0B1120] dark:text-[#F1F5F9]">IsmaAI Career</span>
             <span>·</span>
             <span>© {new Date().getFullYear()}</span>
           </div>

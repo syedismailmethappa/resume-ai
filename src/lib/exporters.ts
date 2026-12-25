@@ -323,7 +323,7 @@ export function exportATSReportPDF(record: ATSAnalysisRecord) {
     }
   };
 
-  line('IsmaCareer AI — ATS Analysis Report', 18, true, [2, 132, 199]);
+  line('IsmaAI Career — ATS Analysis Report', 18, true, [2, 132, 199]);
   y += 4;
   line(`Target Role: ${record.jobTitle}   |   Source: ${record.sourceName}`, 10, false, [100, 116, 139]);
   line(`Estimated Compatibility Score: ${record.overallScore} / 100`, 13, true, [15, 23, 42]);
@@ -384,11 +384,11 @@ export function exportInterviewReportPDF(session: InterviewSessionRecord) {
     }
   };
 
-  line('IsmaCareer AI — Practice Interview Report', 18, true, [2, 132, 199]);
+  line('IsmaAI Career — Practice Interview Report', 18, true, [2, 132, 199]);
   line(`${session.config.mode} · ${session.config.jobRole} · ${session.config.experienceLevel}`, 10, false, [100, 116, 139]);
   line(`Overall Practice Score: ${session.report.overallScore} / 100`, 13, true, [15, 23, 42]);
   line(
-    'Evaluation is based strictly on transcript content. IsmaCareer AI does not infer emotions, honesty, personality, or hiring suitability.',
+    'Evaluation is based strictly on transcript content. IsmaAI Career does not infer emotions, honesty, personality, or hiring suitability.',
     8.5,
     false,
     [100, 116, 139]

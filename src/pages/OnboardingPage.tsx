@@ -67,7 +67,7 @@ export function OnboardingPage() {
       <header className="h-16 border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A] px-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <BrandMark size={26} />
-          <span className="font-display font-bold text-sm">IsmaCareer AI</span>
+          <span className="font-display font-bold text-sm">IsmaAI Career</span>
         </div>
         <button
           onClick={finish}

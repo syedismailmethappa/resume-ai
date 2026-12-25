@@ -418,7 +418,7 @@ export function InterviewLab() {
         </div>
 
         <p className="text-xs text-[#52637A] dark:text-[#CBD5E1] p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020]">
-          Evaluation is strictly transcript-based. IsmaCareer AI does not infer emotions, honesty, personality, or hiring suitability from facial appearance, voice traits, or biometrics.
+          Evaluation is strictly transcript-based. IsmaAI Career does not infer emotions, honesty, personality, or hiring suitability from facial appearance, voice traits, or biometrics.
         </p>
 
         <Surface className="p-6">
