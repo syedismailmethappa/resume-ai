@@ -1,0 +1,6 @@
+{
+  "name": "CareerPilot AI",
+  "description": "Your Career. Your Future. Powered by AI. Intelligent career operating system for resume building, ATS intelligence, interview practice, and career growth.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

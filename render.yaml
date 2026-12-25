@@ -1,0 +1,70 @@
+# CareerPilot AI 2.0 — Render Blueprint
+# Creates exactly TWO services:
+#   1. careerpilot-api (Python / Django REST Framework Free Web Service)
+#   2. careerpilot-web (React / TypeScript / Vite Static Site)
+# External database: Neon PostgreSQL (provided manually via DATABASE_URL — NO databases section here)
+# No Redis, paid workers, persistent disks, or Cloud Run services.
+
+services:
+  - type: web
+    name: careerpilot-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 60
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: ENABLE_DEMO_MODE
+        value: "false"
+      - key: DEMO_AUTH_ENABLED
+        value: "false"
+      - key: ENABLE_BILLING
+        value: "false"
+      - key: ENABLE_EMAIL_DELIVERY
+        value: "false"
+      - key: GMAIL_SENDER_EMAIL
+        sync: false
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "5"
+
+  - type: web
+    name: careerpilot-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_ORIGIN
+        sync: false
+      - key: VITE_ENABLE_DEMO_MODE
+        value: "false"
