@@ -108,7 +108,7 @@ export function SkillAssessment() {
   const generateWithAI = async () => {
     setGenerating(true);
     try {
-      const { data } = await api.post('/ai/assessment-generate', {
+      const { data } = await api.post('/ai/assessment-generate/', {
         topic: selectedTopic,
         difficulty,
         questionType,

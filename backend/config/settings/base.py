@@ -121,19 +121,23 @@ FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler
 FILE_UPLOAD_MAX_MEMORY_SIZE = _max_upload_bytes
 DATA_UPLOAD_MAX_MEMORY_SIZE = _max_upload_bytes + (1024 * 1024)
 
-# CORS & CSRF
+# CORS & CSRF (strictly no wildcard origins in production)
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").strip().rstrip("/")
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = [
     o.strip().rstrip("/")
     for o in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")
-    if o.strip()
+    if o.strip() and o.strip() != "*"
 ]
+if FRONTEND_URL and FRONTEND_URL not in CORS_ALLOWED_ORIGINS and not FRONTEND_URL.startswith("http://localhost:5173"):
+    CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
 CORS_ALLOW_CREDENTIALS = True
 
 _raw_csrf = os.getenv("CSRF_TRUSTED_ORIGINS", "").strip()
 CSRF_TRUSTED_ORIGINS = [
     o.strip().rstrip("/")
     for o in (_raw_csrf.split(",") if _raw_csrf else CORS_ALLOWED_ORIGINS)
-    if o.strip()
+    if o.strip() and o.strip() != "*"
 ]
 if RENDER_EXTERNAL_HOSTNAME:
     _render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"

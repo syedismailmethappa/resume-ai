@@ -236,7 +236,7 @@ export function JobPipeline() {
     setPrepLoading(true);
     try {
       const resume = resumes.find((r) => r.id === form.resumeId) || resumes[0];
-      const { data } = await api.post('/ai/prepare-job', {
+      const { data } = await api.post('/ai/prepare-job/', {
         company: form.company,
         role: form.role,
         jobDescription: form.jobDescription || form.notes,

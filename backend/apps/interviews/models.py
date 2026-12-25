@@ -8,8 +8,10 @@ class InterviewSession(TimeStampedUUIDModel):
     mode = models.CharField(max_length=64)
     job_role = models.CharField(max_length=160)
     experience_level = models.CharField(max_length=64)
+    difficulty = models.CharField(max_length=32, default="Standard")
     language = models.CharField(max_length=8, default="en")
     duration_seconds = models.PositiveIntegerField(default=0)
+    config = models.JSONField(default=dict)
     transcript = models.JSONField(default=list)
     report = models.JSONField(default=dict)
 
@@ -36,3 +38,11 @@ class CodingBookmark(TimeStampedUUIDModel):
 
     class Meta:
         unique_together = [("owner", "problem_slug")]
+
+
+class CodingProgress(TimeStampedUUIDModel):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="coding_progress")
+    solved_slugs = models.JSONField(default=list)
+    bookmarked_slugs = models.JSONField(default=list)
+    practice_streak = models.PositiveIntegerField(default=0)
+    last_practice_date = models.CharField(max_length=16, blank=True)

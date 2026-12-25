@@ -101,3 +101,80 @@ def test_code_review_is_static_ai_only(mock_gen):
     )
     assert resp.status_code == 200
     assert resp.json()["reviewType"] == "ai-static-review"
+
+
+@pytest.mark.django_db
+def test_unauthenticated_requests_return_401():
+    client = APIClient()
+    for path in [
+        "/api/v1/resumes/",
+        "/api/v1/ats/",
+        "/api/v1/cover-letters/",
+        "/api/v1/applications/",
+        "/api/v1/roadmap/",
+        "/api/v1/portfolios/me/",
+        "/api/v1/coding-progress/me/",
+        "/api/v1/analytics/summary/",
+        "/api/v1/ai/conversations/",
+        "/api/v1/auth/export/",
+    ]:
+        assert client.get(path).status_code == 401, f"Expected 401 for {path}"
+
+
+@pytest.mark.django_db
+def test_change_password_and_data_export_and_analytics():
+    client = APIClient()
+    client.post("/api/v1/auth/register/", {"email": "exp@example.com", "password": "OldPassword123!"})
+    tok = client.post("/api/v1/auth/token/", {"email": "exp@example.com", "password": "OldPassword123!"}).json()["access"]
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {tok}")
+
+    bad = client.post(
+        "/api/v1/auth/change-password/",
+        {"current_password": "WrongPassword!", "new_password": "NewPassword456!"},
+        format="json",
+    )
+    assert bad.status_code == 400
+
+    ok = client.post(
+        "/api/v1/auth/change-password/",
+        {"current_password": "OldPassword123!", "new_password": "NewPassword456!"},
+        format="json",
+    )
+    assert ok.status_code == 200
+
+    cp = client.patch(
+        "/api/v1/coding-progress/me/",
+        {"solved_slugs": ["two-sum"], "bookmarked_slugs": ["two-sum"], "practice_streak": 2, "last_practice_date": "2026-12-24"},
+        format="json",
+    )
+    assert cp.status_code == 200
+    assert cp.json()["solved_slugs"] == ["two-sum"]
+
+    summary = client.get("/api/v1/analytics/summary/")
+    assert summary.status_code == 200
+    assert summary.json()["coding_solved_count"] == 1
+
+    exported = client.get("/api/v1/auth/export/")
+    assert exported.status_code == 200
+    assert exported.json()["coding_progress"]["solved_slugs"] == ["two-sum"]
+
+
+@pytest.mark.django_db
+@patch("apps.ai.urls.generate_text")
+def test_resume_assist_mocked_and_cors_restricted(mock_gen):
+    from django.conf import settings
+
+    assert settings.CORS_ALLOW_ALL_ORIGINS is False
+    mock_gen.return_value = {"suggestion": "Built reliable APIs.", "rationale": "Stronger verb.", "caution": ""}
+    client = APIClient()
+    client.post("/api/v1/auth/register/", {"email": "ai@example.com", "password": "StrongPassword123!"})
+    tok = client.post("/api/v1/auth/token/", {"email": "ai@example.com", "password": "StrongPassword123!"}).json()["access"]
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {tok}")
+    resp = client.post(
+        "/api/v1/ai/resume-assist/",
+        {"action": "improve", "content": "Worked on APIs."},
+        format="json",
+    )
+    assert resp.status_code == 200
+    assert resp.json()["suggestion"] == "Built reliable APIs."
+

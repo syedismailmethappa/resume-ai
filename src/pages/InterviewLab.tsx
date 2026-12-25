@@ -160,7 +160,7 @@ export function InterviewLab() {
   const fetchNextQuestion = async (nextTurns: InterviewTurn[]) => {
     setLoadingAI(true);
     try {
-      const { data } = await api.post('/ai/interview/next', {
+      const { data } = await api.post('/ai/interview/next/', {
         config,
         history: nextTurns.map((t) => ({ question: t.question, answer: t.skipped ? '[Skipped]' : t.answer })),
         questionIndex: nextTurns.length,
@@ -180,7 +180,7 @@ export function InterviewLab() {
     setListening(false);
     setLoadingAI(true);
     try {
-      const { data } = await api.post('/ai/interview/report', {
+      const { data } = await api.post('/ai/interview/report/', {
         config,
         history: finalTurns.map((t) => ({
           question: t.question,

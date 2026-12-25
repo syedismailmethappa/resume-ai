@@ -122,7 +122,7 @@ export function CoverLetters() {
       ]
         .filter(Boolean)
         .join('\n\n');
-      const { data } = await api.post('/ai/cover-letter', {
+      const { data } = await api.post('/ai/cover-letter/', {
         company,
         role,
         tone,
@@ -146,7 +146,7 @@ export function CoverLetters() {
     }
     setRefiningAction(action);
     try {
-      const { data } = await api.post('/ai/cover-letter-action', {
+      const { data } = await api.post('/ai/cover-letter-action/', {
         action,
         content,
         tone,

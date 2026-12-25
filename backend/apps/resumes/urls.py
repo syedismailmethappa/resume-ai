@@ -1,6 +1,7 @@
 import io
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404
 from django.urls import include, path
 from rest_framework import serializers, status, viewsets
 from rest_framework.parsers import MultiPartParser
@@ -8,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 from rest_framework.views import APIView
 from apps.core.permissions import IsOwner
-from .models import ATSAnalysis, CoverLetter, Resume
+from .models import ATSAnalysis, CoverLetter, Resume, ResumeVersion
 
 ALLOWED_UPLOAD_EXTENSIONS = (".pdf", ".docx", ".txt")
 
@@ -50,7 +51,15 @@ def extract_text_in_memory(uploaded_file) -> str:
     raise ValidationError("Unsupported file format.")
 
 
+class ResumeVersionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ResumeVersion
+        fields = ["id", "label", "snapshot", "created_at"]
+
+
 class ResumeSerializer(serializers.ModelSerializer):
+    versions = ResumeVersionSerializer(many=True, read_only=True)
+
     class Meta:
         model = Resume
         exclude = ["owner"]
@@ -77,6 +86,25 @@ class ResumeViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+
+class ResumeVersionsView(APIView):
+    permission_classes = [IsOwner]
+
+    def get(self, request, resume_id):
+        resume = get_object_or_404(Resume, id=resume_id, owner=request.user)
+        return Response(ResumeVersionSerializer(resume.versions.all()[:15], many=True).data)
+
+    def post(self, request, resume_id):
+        resume = get_object_or_404(Resume, id=resume_id, owner=request.user)
+        label = str(request.data.get("label", "Snapshot")).strip()[:120]
+        snapshot = request.data.get("snapshot") or {
+            "personal": resume.personal_info,
+            "sections": resume.sections,
+            "style": resume.style_settings,
+        }
+        ver = ResumeVersion.objects.create(resume=resume, label=label, snapshot=snapshot)
+        return Response(ResumeVersionSerializer(ver).data, status=status.HTTP_201_CREATED)
 
 
 class ATSAnalysisViewSet(viewsets.ModelViewSet):
@@ -116,8 +144,6 @@ class ResumeUploadValidateView(APIView):
 
 
 class ResumeExtractTextView(APIView):
-    """Parse PDF/DOCX/TXT strictly in RAM; compatible with ephemeral Render free tier."""
-
     parser_classes = [MultiPartParser]
 
     def post(self, request):
@@ -134,14 +160,7 @@ class ResumeExtractTextView(APIView):
                 {"error": "Could not extract text from this document. Verify it is not corrupted or encrypted."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        return Response(
-            {
-                "filename": f.name,
-                "size": f.size,
-                "storage": "in-memory",
-                "text": text[:20000],
-            }
-        )
+        return Response({"filename": f.name, "size": f.size, "storage": "in-memory", "text": text[:20000]})
 
 
 router = DefaultRouter()
@@ -152,5 +171,6 @@ router.register("cover-letters", CoverLetterViewSet, basename="cover-letter")
 urlpatterns = [
     path("resumes/validate-upload/", ResumeUploadValidateView.as_view(), name="resume-validate-upload"),
     path("resumes/extract-text/", ResumeExtractTextView.as_view(), name="resume-extract-text"),
+    path("resumes/<uuid:resume_id>/versions/", ResumeVersionsView.as_view(), name="resume-versions"),
     path("", include(router.urls)),
 ]

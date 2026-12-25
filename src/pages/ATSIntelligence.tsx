@@ -61,7 +61,7 @@ export function ATSIntelligence() {
           reader.onerror = reject;
           reader.readAsDataURL(file);
         });
-        const { data } = await api.post('/ai/extract-pdf', {
+        const { data } = await api.post('/ai/extract-pdf/', {
           base64,
           mimeType: 'application/pdf',
           fileName: file.name,
@@ -119,7 +119,7 @@ export function ATSIntelligence() {
       };
 
       try {
-        const { data } = await api.post('/ai/ats-analyze', {
+        const { data } = await api.post('/ai/ats-analyze/', {
           resumeText,
           jobTitle: jobTitle || 'Target Role',
           jobDescription,

@@ -47,7 +47,7 @@ export function CareerRoadmap() {
     setGenerating(true);
     try {
       const skills = currentSkills.split(',').map((s) => s.trim()).filter(Boolean);
-      const { data } = await api.post('/ai/roadmap', {
+      const { data } = await api.post('/ai/roadmap/', {
         currentRole: `${user?.profile.currentRole || 'Developer'} (${experienceLevel})`,
         desiredRole: targetRole,
         skills,

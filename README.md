@@ -1,29 +1,41 @@
 # CareerPilot AI 2.0
 
-All-in-one intelligent career operating system featuring Resume Studio (20 ATS & creative templates), ATS Intelligence, Interview Lab (English & Tamil), Coding Arena (30+ challenges with Monaco editor), Skill Assessment Center, AI Cover Letter Studio, 10-stage Job Pipeline, Career Roadmap, Portfolio Builder (6 themes + ZIP export), multi-conversation Career Copilot, Career Analytics, and Settings.
+**Your Career. Your Future. Powered by AI.**
 
-## Repository Layout
+CareerPilot AI is an intelligent career operating system featuring 13 integrated modules: Authentication & Onboarding, Resume Studio (20 templates + PDF/DOCX/TXT exports), ATS Intelligence, Interview Lab, Coding Arena (30+ challenges, static AI review only), Skill Assessment Center, AI Cover Letter Studio, Job Pipeline (10-stage Kanban/Table/Calendar), Career Roadmap, Portfolio Builder (6 themes + ZIP export), Career Copilot (6 modes, multi-conversation), Career Analytics, and Settings.
 
-- `/` & `/src/` — React 19 + TypeScript + Vite + Tailwind CSS v4 frontend (deploys to Render Static Site: `careerpilot-web`)
-- `/frontend/.env.example` — Environment template for the Vite frontend (`VITE_API_ORIGIN`, `VITE_ENABLE_DEMO_MODE`)
-- `/backend/` — Standalone Python 3.12 / Django 5.2 LTS / DRF / Simple JWT / Neon PostgreSQL API (deploys to Render Free Web Service: `careerpilot-api`)
-- `/render.yaml` — Render Blueprint defining exactly two services (`careerpilot-api` + `careerpilot-web`) with external Neon PostgreSQL and no `databases` section
-- `/scripts/` — Windows 11 PowerShell helper scripts (`setup-windows.ps1`, `start-backend.ps1`, `start-frontend.ps1`, `create-admin.ps1`, `test-backend.ps1`, `test-frontend.ps1`)
-- `/DEPLOYMENT.md` — Exact GitHub push commands, Render Blueprint steps, env vars, Neon setup, and health check verification
-- `/server.ts` — Local Express + Gemini proxy used only inside the AI Studio preview environment
+## Production Deployment Architecture (100% Free-Tier Ready)
 
-## Quick Start (Windows 11 PowerShell)
+- **Frontend**: React 19 + TypeScript + Vite static site on **Cloudflare Pages Free** (repo root `/`, build command `npm run build`, output directory `dist`).
+- **Backend**: Django 5.2 LTS + Django REST Framework + Simple JWT + Gunicorn + WhiteNoise on **Render Free Web Service** (`careerpilot-api` only).
+- **Database**: External **Neon PostgreSQL** via `DATABASE_URL` (`sslmode=require`).
+- **AI**: **Google Gemini API** strictly through the Django backend (all 13 AI endpoints migrated into `/backend/apps/ai/urls.py`).
+- **Email**: Optional **Gmail API over HTTPS** (`ENABLE_EMAIL_DELIVERY=false` by default).
+- **Exclusions**: No Render Static Site, no Render PostgreSQL, no Google Cloud Run, no Firebase, no Supabase, no Redis/workers, no Cloudflare Workers/Functions.
 
-```powershell
-.\scripts\setup-windows.ps1
-.\scripts\start-backend.ps1
-.\scripts\start-frontend.ps1
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for complete step-by-step setup instructions.
+
+## Repository Structure
+
+```text
+/                         # React + TypeScript + Vite frontend root (package.json, src/, public/)
+├── public/_redirects     # Cloudflare Pages SPA fallback (/* /index.html 200)
+├── public/_headers       # Security & caching headers for Cloudflare Pages
+├── render.yaml           # Render Blueprint (EXACTLY 1 service: careerpilot-api)
+├── backend/              # Django 5.2 LTS + DRF backend (deployed on Render Free)
+│   ├── config/settings/  # base.py, development.py, production.py
+│   ├── apps/             # core, accounts, resumes, interviews, jobs, ai, subscriptions
+│   ├── requirements.txt  # Production Python dependencies
+│   ├── tests/test_core.py
+│   └── .env.example
+├── frontend/.env.example # Reference env vars for Cloudflare Pages
+└── scripts/              # Windows 11 PowerShell helper scripts
 ```
 
-## Production & Security Notes
+## Quick Notes
 
-- `GEMINI_API_KEY` stays strictly server-side (`backend/apps/ai/gemini_service.py` in production).
-- Uploaded resumes are validated and parsed strictly **in memory** (`MemoryFileUploadHandler` + `BytesIO` / `PyMuPDF` / `python-docx`) with zero dependency on local persistent disk storage.
-- Demonstration workspace and preview-only demo login are disabled in production (`ENABLE_DEMO_MODE=false`, `DEMO_AUTH_ENABLED=false`, `VITE_ENABLE_DEMO_MODE=false`).
-- All features stay free during testing (`ENABLE_BILLING=false`).
-- `/api/health/` reports application status, database connectivity, and `gemini_configured` status without exposing any secrets.
+- **Security**: `GEMINI_API_KEY`, `DATABASE_URL`, and `DJANGO_SECRET_KEY` live exclusively on Render — never in `VITE_*` variables.
+- **Persistence**: When `VITE_API_ORIGIN` is set, the frontend authenticates with Django Simple JWT (with automatic refresh on `401`), stores all user data in Neon PostgreSQL, and persists only UI preferences (`theme`, `sidebarCollapsed`, `language`) in `localStorage`.
+- **Demo Mode & Billing**: Disabled in production (`ENABLE_DEMO_MODE=false`, `DEMO_AUTH_ENABLED=false`, `ENABLE_BILLING=false`, `VITE_ENABLE_DEMO_MODE=false`).
+- **Uploads**: Resume PDF/DOCX/TXT extraction runs strictly in memory (PyMuPDF / python-docx / UTF-8 decode, 5 MB limit) with zero persistent local filesystem dependency.
+- **Exports**: PDF, DOCX, ZIP, TXT, CSV, and JSON exports run client-side in the browser (zero Node.js dependency in production).

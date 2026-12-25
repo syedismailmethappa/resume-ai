@@ -31,6 +31,8 @@ class JobApplication(TimeStampedUUIDModel):
     recruiter_email = models.EmailField(blank=True)
     job_url = models.URLField(blank=True)
     job_description = models.TextField(blank=True)
+    resume_id = models.UUIDField(null=True, blank=True)
+    cover_letter_id = models.UUIDField(null=True, blank=True)
     notes = models.TextField(blank=True)
     timeline = models.JSONField(default=list)
 
@@ -57,12 +59,18 @@ class Portfolio(TimeStampedUUIDModel):
     headline = models.CharField(max_length=180, blank=True)
     bio = models.TextField(blank=True)
     theme = models.CharField(max_length=40, default="modern-professional")
+    show_projects = models.BooleanField(default=True)
+    show_experience = models.BooleanField(default=True)
+    show_skills = models.BooleanField(default=True)
+    show_education = models.BooleanField(default=True)
+    show_certifications = models.BooleanField(default=True)
     include_email = models.BooleanField(default=False)
     include_phone = models.BooleanField(default=False)
     include_location = models.BooleanField(default=True)
     public_enabled = models.BooleanField(default=False)
     seo_title = models.CharField(max_length=160, blank=True)
     seo_description = models.CharField(max_length=320, blank=True)
+    featured_resume_id = models.UUIDField(null=True, blank=True)
 
 
 class Notification(TimeStampedUUIDModel):
@@ -70,6 +78,15 @@ class Notification(TimeStampedUUIDModel):
     title = models.CharField(max_length=160)
     detail = models.TextField(blank=True)
     read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class ActivityEntry(TimeStampedUUIDModel):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activity_entries")
+    action = models.CharField(max_length=220)
+    category = models.CharField(max_length=40, default="Account")
 
     class Meta:
         ordering = ["-created_at"]

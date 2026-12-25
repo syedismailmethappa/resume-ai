@@ -21,12 +21,23 @@ import { CareerCopilot } from '@/src/pages/CareerCopilot';
 import { CareerAnalytics } from '@/src/pages/CareerAnalytics';
 import { Settings } from '@/src/pages/Settings';
 import { useAppStore } from '@/src/store/useAppStore';
+import { getAccessToken, IS_REMOTE_BACKEND } from '@/src/lib/api';
 
 const queryClient = new QueryClient();
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const currentUserId = useAppStore((s) => s.currentUserId);
   const exists = useAppStore((s) => s.accounts.some((a) => a.id === currentUserId));
+  const isHydrating = useAppStore((s) => s.isHydrating);
+
+  if (IS_REMOTE_BACKEND && (isHydrating || (getAccessToken() && !currentUserId))) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] text-sm">
+        Restoring your workspace…
+      </div>
+    );
+  }
+
   if (!currentUserId || !exists) {
     return <Navigate to="/auth?mode=login" replace />;
   }
@@ -35,6 +46,13 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const theme = useAppStore((s) => s.theme);
+  const hydrateFromBackend = useAppStore((s) => s.hydrateFromBackend);
+
+  useEffect(() => {
+    if (IS_REMOTE_BACKEND && getAccessToken()) {
+      void hydrateFromBackend();
+    }
+  }, [hydrateFromBackend]);
 
   useEffect(() => {
     const root = document.documentElement;

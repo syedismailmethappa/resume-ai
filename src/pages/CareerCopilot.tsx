@@ -129,7 +129,7 @@ export function CareerCopilot() {
         content: m.content,
       }));
 
-      const { data } = await api.post('/ai/copilot', {
+      const { data } = await api.post('/ai/copilot/', {
         messages: history,
         userContext: {
           mode: current?.mode || activeMode,

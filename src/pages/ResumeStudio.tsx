@@ -276,7 +276,7 @@ export function ResumeStudio() {
         .join(' | ')
         .slice(0, 2500)}`;
 
-      const { data } = await api.post('/ai/resume-assist', {
+      const { data } = await api.post('/ai/resume-assist/', {
         action: aiAction,
         content: sourceText,
         context,

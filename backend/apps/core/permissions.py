@@ -2,7 +2,10 @@ from rest_framework.permissions import BasePermission
 
 
 class IsOwner(BasePermission):
-    """Strictly enforce per-record ownership on user-owned resources."""
+    """Require authentication and strictly enforce per-record ownership."""
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated)
 
     def has_object_permission(self, request, view, obj):
         owner = getattr(obj, "owner", None) or getattr(obj, "user", None)

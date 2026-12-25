@@ -21,7 +21,16 @@ import type {
   UserAccount,
 } from '@/src/types';
 import { sha256Hex, uid } from '@/src/lib/utils';
-import { DEMO_MODE_ENABLED } from '@/src/lib/api';
+import {
+  api,
+  clearAuthTokens,
+  DEMO_MODE_ENABLED,
+  getAccessToken,
+  getApiErrorMessage,
+  IS_REMOTE_BACKEND,
+  setAuthTokens,
+} from '@/src/lib/api';
+import { backendSync, hydrateWorkspaceFromBackend } from '@/src/lib/backendSync';
 
 export function createStarterResume(profile: OnboardingData, title = 'Primary Resume'): Resume {
   const now = new Date().toISOString();
@@ -531,6 +540,7 @@ interface AppState {
   aiConsentGiven: boolean;
   aiUsageCount: number;
   language: 'en' | 'ta';
+  isHydrating: boolean;
 
   // UI Actions
   setTheme: (theme: ThemeMode) => void;
@@ -544,6 +554,7 @@ interface AppState {
   setLanguage: (lang: 'en' | 'ta') => void;
 
   // Auth Actions
+  hydrateFromBackend: () => Promise<void>;
   register: (email: string, password: string, fullName: string) => Promise<{ ok: boolean; error?: string }>;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   loginDemo: () => Promise<void>;
@@ -646,26 +657,118 @@ export const useAppStore = create<AppState>()(
       aiConsentGiven: true,
       aiUsageCount: 0,
       language: 'en',
+      isHydrating: false,
 
-      setTheme: (theme) => set({ theme }),
-      toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      setTheme: (theme) => {
+        set({ theme });
+        if (get().currentUserId) backendSync.updateSettings({ theme });
+      },
+      toggleTheme: () =>
+        set((s) => {
+          const next = s.theme === 'dark' ? 'light' : 'dark';
+          if (s.currentUserId) backendSync.updateSettings({ theme: next });
+          return { theme: next };
+        }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
-      setAIConsent: (granted) => set({ aiConsentGiven: granted }),
+      setAIConsent: (granted) => {
+        set({ aiConsentGiven: granted });
+        if (get().currentUserId) backendSync.updateSettings({ ai_consent_given: granted });
+      },
       incrementAIUsage: () => set((s) => ({ aiUsageCount: s.aiUsageCount + 1 })),
-      setLanguage: (lang) => set({ language: lang }),
-      markAllNotificationsRead: () =>
-        set((s) => ({ notifications: s.notifications.map((n) => ({ ...n, read: true })) })),
-      addNotification: (title, detail) =>
+      setLanguage: (lang) => {
+        set({ language: lang });
+        if (get().currentUserId) backendSync.updateSettings({ language: lang });
+      },
+      markAllNotificationsRead: () => {
+        set((s) => ({ notifications: s.notifications.map((n) => ({ ...n, read: true })) }));
+        if (get().currentUserId) backendSync.markAllNotificationsRead();
+      },
+      addNotification: (title, detail) => {
         set((s) => ({
           notifications: [{ id: uid('notif'), title, detail, createdAt: new Date().toISOString(), read: false }, ...s.notifications].slice(0, 20),
-        })),
-      logActivity: (action, category) =>
+        }));
+        if (get().currentUserId) backendSync.addNotification(title, detail);
+      },
+      logActivity: (action, category) => {
         set((s) => ({
           activity: [{ id: uid('act'), action, category, createdAt: new Date().toISOString() }, ...s.activity].slice(0, 30),
-        })),
+        }));
+        if (get().currentUserId) backendSync.logActivity(action, category);
+      },
+
+      hydrateFromBackend: async () => {
+        if (!IS_REMOTE_BACKEND || !getAccessToken()) return;
+        set({ isHydrating: true });
+        try {
+          const ws = await hydrateWorkspaceFromBackend();
+          set((s) => ({
+            accounts: [ws.account],
+            currentUserId: ws.account.id,
+            theme: ws.theme || s.theme,
+            language: ws.language || s.language,
+            aiConsentGiven: ws.aiConsentGiven ?? s.aiConsentGiven,
+            resumes: ws.resumes,
+            activeResumeId: ws.resumes[0]?.id || null,
+            atsHistory: ws.atsHistory,
+            interviewHistory: ws.interviewHistory,
+            applications: ws.applications,
+            coverLetters: ws.coverLetters,
+            roadmap: ws.roadmap,
+            skillAttempts: ws.skillAttempts,
+            conversations: ws.conversations,
+            activeConversationId: ws.conversations[0]?.id || null,
+            portfolio: ws.portfolio || initialPortfolio,
+            notifications: ws.notifications.length > 0 ? ws.notifications : s.notifications,
+            activity: ws.activity,
+            solvedProblemIds: ws.solvedProblemIds,
+            bookmarkedProblemIds: ws.bookmarkedProblemIds,
+            practiceStreak: ws.practiceStreak,
+            lastPracticeDate: ws.lastPracticeDate,
+            aiUsageCount: ws.aiUsageCount,
+            isHydrating: false,
+          }));
+        } catch {
+          clearAuthTokens();
+          set({ currentUserId: null, accounts: [], isHydrating: false });
+        }
+      },
 
       register: async (email, password, fullName) => {
         const cleanEmail = email.trim().toLowerCase();
+        if (IS_REMOTE_BACKEND) {
+          try {
+            await api.post('/auth/register/', {
+              email: cleanEmail,
+              password,
+              full_name: fullName.trim(),
+            });
+            const tokRes = await api.post<{ access: string; refresh: string }>('/auth/token/', {
+              email: cleanEmail,
+              password,
+            });
+            setAuthTokens(tokRes.data.access, tokRes.data.refresh);
+            await get().hydrateFromBackend();
+            // Create a starter resume in PostgreSQL if none exist yet
+            if (get().resumes.length === 0) {
+              const user = get().accounts[0];
+              if (user) {
+                const starter = createStarterResume(user.profile, `${fullName.split(' ')[0] || 'My'} Resume`);
+                starter.personal.email = cleanEmail;
+                const saved = await backendSync.createResume(starter);
+                if (saved) {
+                  set({ resumes: [saved], activeResumeId: saved.id });
+                } else {
+                  set({ resumes: [starter], activeResumeId: starter.id });
+                }
+              }
+            }
+            get().logActivity('Created CareerPilot AI account', 'Account');
+            return { ok: true };
+          } catch (err) {
+            return { ok: false, error: getApiErrorMessage(err) };
+          }
+        }
+
         if (get().accounts.some((a) => a.email === cleanEmail)) {
           return { ok: false, error: 'An account with this email already exists.' };
         }
@@ -725,6 +828,20 @@ export const useAppStore = create<AppState>()(
 
       login: async (email, password) => {
         const cleanEmail = email.trim().toLowerCase();
+        if (IS_REMOTE_BACKEND) {
+          try {
+            const tokRes = await api.post<{ access: string; refresh: string }>('/auth/token/', {
+              email: cleanEmail,
+              password,
+            });
+            setAuthTokens(tokRes.data.access, tokRes.data.refresh);
+            await get().hydrateFromBackend();
+            return { ok: true };
+          } catch (err) {
+            return { ok: false, error: getApiErrorMessage(err) || 'Invalid email or password.' };
+          }
+        }
+
         const acc = get().accounts.find((a) => a.email === cleanEmail);
         if (!acc) return { ok: false, error: 'No account found for this email.' };
         const hash = await sha256Hex(`cp:${cleanEmail}:${password}`);
@@ -796,7 +913,33 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
-      logout: () => set({ currentUserId: null }),
+      logout: () => {
+        clearAuthTokens();
+        if (IS_REMOTE_BACKEND) {
+          set({
+            currentUserId: null,
+            accounts: [],
+            resumes: [],
+            activeResumeId: null,
+            atsHistory: [],
+            interviewHistory: [],
+            applications: [],
+            coverLetters: [],
+            roadmap: [],
+            skillAttempts: [],
+            conversations: [],
+            activeConversationId: null,
+            portfolio: initialPortfolio,
+            activity: [],
+            solvedProblemIds: [],
+            bookmarkedProblemIds: [],
+            practiceStreak: 0,
+            lastPracticeDate: '',
+          });
+          return;
+        }
+        set({ currentUserId: null });
+      },
 
       verifyEmail: () =>
         set((s) => ({
@@ -804,6 +947,18 @@ export const useAppStore = create<AppState>()(
         })),
 
       changePassword: async (currentPwd, newPwd) => {
+        if (IS_REMOTE_BACKEND) {
+          try {
+            await api.post('/auth/change-password/', {
+              current_password: currentPwd,
+              new_password: newPwd,
+            });
+            get().logActivity('Updated account password', 'Account');
+            return { ok: true };
+          } catch (err) {
+            return { ok: false, error: getApiErrorMessage(err) };
+          }
+        }
         const uidNow = get().currentUserId;
         const acc = get().accounts.find((a) => a.id === uidNow);
         if (!acc) return { ok: false, error: 'Not signed in.' };
@@ -826,7 +981,11 @@ export const useAppStore = create<AppState>()(
           ),
         })),
 
-      deleteAccount: () =>
+      deleteAccount: () => {
+        if (IS_REMOTE_BACKEND) {
+          backendSync.deleteAccount();
+          clearAuthTokens();
+        }
         set((s) => ({
           accounts: s.accounts.filter((a) => a.id !== s.currentUserId),
           currentUserId: null,
@@ -838,9 +997,12 @@ export const useAppStore = create<AppState>()(
           coverLetters: [],
           roadmap: [],
           skillAttempts: [],
+          conversations: [],
+          activeConversationId: null,
           copilotMessages: [],
           activity: [],
-        })),
+        }));
+      },
 
       completeOnboarding: (data) => {
         const now = new Date().toISOString();
@@ -909,14 +1071,28 @@ export const useAppStore = create<AppState>()(
             activity: [{ id: uid('act'), action: 'Completed personalized onboarding', category: 'Account', createdAt: now }, ...s.activity],
           };
         });
+        if (IS_REMOTE_BACKEND) {
+          backendSync.updateProfileAndPrefs(data, true);
+          const first = get().resumes[0];
+          if (first) backendSync.updateResume(first);
+          const rm = get().roadmap;
+          if (rm.length > 0) {
+            backendSync.bulkReplaceRoadmap(rm).then((saved) => {
+              if (saved) set({ roadmap: saved });
+            });
+          }
+          backendSync.logActivity('Completed personalized onboarding', 'Account');
+        }
       },
 
-      updateProfile: (partial) =>
+      updateProfile: (partial) => {
         set((s) => ({
           accounts: s.accounts.map((a) =>
             a.id === s.currentUserId ? { ...a, profile: { ...a.profile, ...partial } } : a
           ),
-        })),
+        }));
+        if (IS_REMOTE_BACKEND) backendSync.updateProfileAndPrefs(partial);
+      },
 
       createResume: (title, templateId) => {
         const user = get().accounts.find((a) => a.id === get().currentUserId);
@@ -939,18 +1115,34 @@ export const useAppStore = create<AppState>()(
         if (user?.email) r.personal.email = user.email;
         if (templateId) r.style.templateId = templateId;
         set((s) => ({ resumes: [r, ...s.resumes], activeResumeId: r.id }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createResume(r).then((saved) => {
+            if (!saved) return;
+            set((s) => ({
+              resumes: s.resumes.map((x) => (x.id === r.id ? saved : x)),
+              activeResumeId: s.activeResumeId === r.id ? saved.id : s.activeResumeId,
+            }));
+          });
+        }
         get().logActivity(`Created resume "${r.title}"`, 'Resume');
         return r;
       },
 
       setActiveResume: (id) => set({ activeResumeId: id }),
 
-      updateResume: (id, updater) =>
+      updateResume: (id, updater) => {
+        let updated: Resume | undefined;
         set((s) => ({
-          resumes: s.resumes.map((r) =>
-            r.id === id ? { ...updater(r), updatedAt: new Date().toISOString() } : r
-          ),
-        })),
+          resumes: s.resumes.map((r) => {
+            if (r.id !== id) return r;
+            updated = { ...updater(r), updatedAt: new Date().toISOString() };
+            return updated;
+          }),
+        }));
+        if (updated && IS_REMOTE_BACKEND) {
+          backendSync.updateResume(updated);
+        }
+      },
 
       duplicateResume: (id) => {
         const orig = get().resumes.find((r) => r.id === id);
@@ -963,17 +1155,28 @@ export const useAppStore = create<AppState>()(
           updatedAt: new Date().toISOString(),
         };
         set((s) => ({ resumes: [copy, ...s.resumes], activeResumeId: copy.id }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createResume(copy).then((saved) => {
+            if (!saved) return;
+            set((s) => ({
+              resumes: s.resumes.map((x) => (x.id === copy.id ? saved : x)),
+              activeResumeId: s.activeResumeId === copy.id ? saved.id : s.activeResumeId,
+            }));
+          });
+        }
         get().logActivity(`Duplicated "${orig.title}"`, 'Resume');
       },
 
-      deleteResume: (id) =>
+      deleteResume: (id) => {
         set((s) => {
           const next = s.resumes.filter((r) => r.id !== id);
           return {
             resumes: next,
             activeResumeId: s.activeResumeId === id ? next[0]?.id || null : s.activeResumeId,
           };
-        }),
+        });
+        if (IS_REMOTE_BACKEND) backendSync.deleteResume(id);
+      },
 
       saveResumeVersion: (id, label) => {
         const r = get().resumes.find((x) => x.id === id);
@@ -987,6 +1190,13 @@ export const useAppStore = create<AppState>()(
           style: JSON.parse(JSON.stringify(r.style)),
         };
         get().updateResume(id, (curr) => ({ ...curr, versions: [ver, ...curr.versions].slice(0, 15) }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.saveResumeVersion(id, ver.label, {
+            personal: ver.personal,
+            sections: ver.sections,
+            style: ver.style,
+          });
+        }
         get().logActivity(`Saved version "${ver.label}"`, 'Resume');
       },
 
@@ -1005,30 +1215,57 @@ export const useAppStore = create<AppState>()(
 
       addATSRecord: (record) => {
         set((s) => ({ atsHistory: [record, ...s.atsHistory].slice(0, 30) }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createATS(record).then((saved) => {
+            if (!saved) return;
+            set((s) => ({ atsHistory: s.atsHistory.map((r) => (r.id === record.id ? saved : r)) }));
+          });
+        }
         get().logActivity(`Completed ATS check for ${record.jobTitle} (${record.overallScore}/100)`, 'ATS');
       },
-      deleteATSRecord: (id) => set((s) => ({ atsHistory: s.atsHistory.filter((r) => r.id !== id) })),
+      deleteATSRecord: (id) => {
+        set((s) => ({ atsHistory: s.atsHistory.filter((r) => r.id !== id) }));
+        if (IS_REMOTE_BACKEND) backendSync.deleteATS(id);
+      },
 
       addInterviewRecord: (record) => {
         set((s) => ({ interviewHistory: [record, ...s.interviewHistory].slice(0, 30) }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createInterview(record).then((saved) => {
+            if (!saved) return;
+            set((s) => ({ interviewHistory: s.interviewHistory.map((r) => (r.id === record.id ? saved : r)) }));
+          });
+        }
         get().logActivity(`Completed ${record.config.mode} (${record.report.overallScore}/100)`, 'Interview');
       },
 
       addApplication: (app) => {
         const item = { ...app, id: uid('app') };
         set((s) => ({ applications: [item, ...s.applications] }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createApplication(app).then((saved) => {
+            if (!saved) return;
+            set((s) => ({ applications: s.applications.map((a) => (a.id === item.id ? saved : a)) }));
+          });
+        }
         get().logActivity(`Added application: ${app.company} — ${app.role}`, 'Pipeline');
       },
-      updateApplication: (id, partial) =>
-        set((s) => ({ applications: s.applications.map((a) => (a.id === id ? { ...a, ...partial } : a)) })),
+      updateApplication: (id, partial) => {
+        set((s) => ({ applications: s.applications.map((a) => (a.id === id ? { ...a, ...partial } : a)) }));
+        if (IS_REMOTE_BACKEND) backendSync.updateApplication(id, partial);
+      },
       moveApplicationStage: (id, stage) => {
         const app = get().applications.find((a) => a.id === id);
         set((s) => ({ applications: s.applications.map((a) => (a.id === id ? { ...a, stage } : a)) }));
+        if (IS_REMOTE_BACKEND) backendSync.updateApplication(id, { stage });
         if (app && app.stage !== stage) {
           get().logActivity(`Moved ${app.company} to ${stage}`, 'Pipeline');
         }
       },
-      deleteApplication: (id) => set((s) => ({ applications: s.applications.filter((a) => a.id !== id) })),
+      deleteApplication: (id) => {
+        set((s) => ({ applications: s.applications.filter((a) => a.id !== id) }));
+        if (IS_REMOTE_BACKEND) backendSync.deleteApplication(id);
+      },
 
       saveCoverLetter: (cl) => {
         set((s) => {
@@ -1039,31 +1276,70 @@ export const useAppStore = create<AppState>()(
               : [cl, ...s.coverLetters],
           };
         });
+        if (IS_REMOTE_BACKEND) {
+          backendSync.saveCoverLetter(cl).then((saved) => {
+            if (!saved) return;
+            set((s) => ({ coverLetters: s.coverLetters.map((x) => (x.id === cl.id ? saved : x)) }));
+          });
+        }
         get().logActivity(`Saved cover letter for ${cl.company}`, 'Cover Letter');
       },
-      deleteCoverLetter: (id) => set((s) => ({ coverLetters: s.coverLetters.filter((x) => x.id !== id) })),
+      deleteCoverLetter: (id) => {
+        set((s) => ({ coverLetters: s.coverLetters.filter((x) => x.id !== id) }));
+        if (IS_REMOTE_BACKEND) backendSync.deleteCoverLetter(id);
+      },
 
       setRoadmap: (items) => {
         set({ roadmap: items });
+        if (IS_REMOTE_BACKEND) {
+          backendSync.bulkReplaceRoadmap(items).then((saved) => {
+            if (saved) set({ roadmap: saved });
+          });
+        }
         get().logActivity('Generated personalized career roadmap', 'Roadmap');
       },
-      toggleRoadmapMilestone: (id) =>
+      toggleRoadmapMilestone: (id) => {
+        const curr = get().roadmap.find((m) => m.id === id);
         set((s) => ({
           roadmap: s.roadmap.map((m) => (m.id === id ? { ...m, completed: !m.completed } : m)),
-        })),
-      addRoadmapMilestone: (item) => set((s) => ({ roadmap: [...s.roadmap, { ...item, id: uid('rm') }] })),
-      updateRoadmapMilestone: (id, partial) =>
+        }));
+        if (curr && IS_REMOTE_BACKEND) {
+          backendSync.updateRoadmapMilestone(id, { completed: !curr.completed });
+        }
+      },
+      addRoadmapMilestone: (item) => {
+        const tempId = uid('rm');
+        set((s) => ({ roadmap: [...s.roadmap, { ...item, id: tempId }] }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createRoadmapMilestone(item).then((saved) => {
+            if (!saved) return;
+            set((s) => ({ roadmap: s.roadmap.map((m) => (m.id === tempId ? saved : m)) }));
+          });
+        }
+      },
+      updateRoadmapMilestone: (id, partial) => {
         set((s) => ({
           roadmap: s.roadmap.map((m) => (m.id === id ? { ...m, ...partial } : m)),
-        })),
-      deleteRoadmapMilestone: (id) => set((s) => ({ roadmap: s.roadmap.filter((m) => m.id !== id) })),
+        }));
+        if (IS_REMOTE_BACKEND) backendSync.updateRoadmapMilestone(id, partial);
+      },
+      deleteRoadmapMilestone: (id) => {
+        set((s) => ({ roadmap: s.roadmap.filter((m) => m.id !== id) }));
+        if (IS_REMOTE_BACKEND) backendSync.deleteRoadmapMilestone(id);
+      },
 
       addSkillAttempt: (attempt) => {
         set((s) => ({ skillAttempts: [attempt, ...s.skillAttempts].slice(0, 30) }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createSkillAttempt(attempt).then((saved) => {
+            if (!saved) return;
+            set((s) => ({ skillAttempts: s.skillAttempts.map((x) => (x.id === attempt.id ? saved : x)) }));
+          });
+        }
         get().logActivity(`Scored ${attempt.score}/${attempt.total} on ${attempt.track}`, 'Coding');
       },
 
-      markProblemSolved: (problemId) =>
+      markProblemSolved: (problemId) => {
         set((s) => {
           const today = new Date().toISOString().slice(0, 10);
           const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
@@ -1080,14 +1356,34 @@ export const useAppStore = create<AppState>()(
             practiceStreak: nextStreak,
             lastPracticeDate: today,
           };
-        }),
+        });
+        if (IS_REMOTE_BACKEND) {
+          const st = get();
+          backendSync.syncCodingProgress({
+            solvedProblemIds: st.solvedProblemIds,
+            bookmarkedProblemIds: st.bookmarkedProblemIds,
+            practiceStreak: st.practiceStreak,
+            lastPracticeDate: st.lastPracticeDate,
+          });
+        }
+      },
 
-      toggleProblemBookmark: (problemId) =>
+      toggleProblemBookmark: (problemId) => {
         set((s) => ({
           bookmarkedProblemIds: s.bookmarkedProblemIds.includes(problemId)
             ? s.bookmarkedProblemIds.filter((id) => id !== problemId)
             : [...s.bookmarkedProblemIds, problemId],
-        })),
+        }));
+        if (IS_REMOTE_BACKEND) {
+          const st = get();
+          backendSync.syncCodingProgress({
+            solvedProblemIds: st.solvedProblemIds,
+            bookmarkedProblemIds: st.bookmarkedProblemIds,
+            practiceStreak: st.practiceStreak,
+            lastPracticeDate: st.lastPracticeDate,
+          });
+        }
+      },
 
       addCopilotMessage: (role, content) =>
         set((s) => ({
@@ -1100,26 +1396,41 @@ export const useAppStore = create<AppState>()(
         const now = new Date().toISOString();
         const conv: CopilotConversation = { id, title, mode, createdAt: now, updatedAt: now, messages: [] };
         set((s) => ({ conversations: [conv, ...s.conversations], activeConversationId: id }));
+        if (IS_REMOTE_BACKEND) {
+          backendSync.createConversation({ mode, title }).then((saved) => {
+            if (!saved) return;
+            set((s) => ({
+              conversations: s.conversations.map((c) => (c.id === id ? { ...saved, messages: c.messages } : c)),
+              activeConversationId: s.activeConversationId === id ? saved.id : s.activeConversationId,
+            }));
+          });
+        }
         return id;
       },
       setActiveConversation: (id) => set({ activeConversationId: id }),
-      renameConversation: (id, title) =>
+      renameConversation: (id, title) => {
         set((s) => ({
           conversations: s.conversations.map((c) => (c.id === id ? { ...c, title } : c)),
-        })),
-      deleteConversation: (id) =>
+        }));
+        if (IS_REMOTE_BACKEND) backendSync.updateConversation(id, { title });
+      },
+      deleteConversation: (id) => {
         set((s) => {
           const next = s.conversations.filter((c) => c.id !== id);
           return {
             conversations: next,
             activeConversationId: s.activeConversationId === id ? next[0]?.id || null : s.activeConversationId,
           };
-        }),
-      updateConversationMeta: (id, partial) =>
+        });
+        if (IS_REMOTE_BACKEND) backendSync.deleteConversation(id);
+      },
+      updateConversationMeta: (id, partial) => {
         set((s) => ({
           conversations: s.conversations.map((c) => (c.id === id ? { ...c, ...partial } : c)),
-        })),
-      addMessageToConversation: (convId, role, content) =>
+        }));
+        if (IS_REMOTE_BACKEND) backendSync.updateConversation(id, partial);
+      },
+      addMessageToConversation: (convId, role, content) => {
         set((s) => ({
           conversations: s.conversations.map((c) =>
             c.id === convId
@@ -1133,12 +1444,28 @@ export const useAppStore = create<AppState>()(
                 }
               : c
           ),
-        })),
+        }));
+        if (IS_REMOTE_BACKEND) backendSync.addConversationMessage(convId, role, content);
+      },
 
-      updatePortfolio: (partial) => set((s) => ({ portfolio: { ...s.portfolio, ...partial } })),
+      updatePortfolio: (partial) => {
+        set((s) => ({ portfolio: { ...s.portfolio, ...partial } }));
+        if (IS_REMOTE_BACKEND) backendSync.updatePortfolio(partial);
+      },
     }),
     {
       name: 'careerpilot-ai-store-v2',
+      partialize: (state) => {
+        // When connected to the Django/Neon PostgreSQL backend, persist ONLY UI preferences locally.
+        if (IS_REMOTE_BACKEND) {
+          return {
+            theme: state.theme,
+            sidebarCollapsed: state.sidebarCollapsed,
+            language: state.language,
+          };
+        }
+        return state;
+      },
     }
   )
 );

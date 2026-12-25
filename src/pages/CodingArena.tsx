@@ -122,7 +122,7 @@ export function CodingArena() {
     setReviewing(true);
     setReview(null);
     try {
-      const { data } = await api.post('/ai/code-review', {
+      const { data } = await api.post('/ai/code-review/', {
         problemTitle: problem.title,
         problemPrompt: problem.description,
         language,
@@ -139,7 +139,7 @@ export function CodingArena() {
   const askExplain = async (mode: 'hint' | 'explanation') => {
     setExplainLoading(true);
     try {
-      const { data } = await api.post('/ai/coding-explain', {
+      const { data } = await api.post('/ai/coding-explain/', {
         mode,
         problemTitle: problem.title,
         problemPrompt: problem.description,
