@@ -118,7 +118,7 @@ export function CareerAnalytics() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Career Analytics</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             Calculated directly from your saved records, analyses, assessments, and pipeline entries.
           </p>
         </div>
@@ -144,7 +144,7 @@ export function CareerAnalytics() {
           { label: 'AI actions used', val: aiUsageCount },
         ].map((k) => (
           <Surface key={k.label} className="p-5">
-            <div className="text-xs text-slate-500">{k.label}</div>
+            <div className="text-xs text-[#52637A] dark:text-[#7DD3FC]">{k.label}</div>
             <div className="mt-2 font-display text-3xl font-bold tabular-nums">{k.val}</div>
           </Surface>
         ))}
@@ -156,19 +156,19 @@ export function CareerAnalytics() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={pipelineData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.18)" />
                 <XAxis dataKey="stage" tick={{ fontSize: 11, fill: '#94a3b8' }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#151821',
-                    border: '1px solid #252936',
+                    backgroundColor: '#0A1020',
+                    border: '1px solid #1E2D4A',
                     borderRadius: 8,
                     color: '#f8fafc',
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="count" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#06B6D4" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -177,26 +177,26 @@ export function CareerAnalytics() {
         <Surface className="p-6">
           <h2 className="text-sm font-semibold mb-4">ATS estimate history</h2>
           {atsTrend.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-64 flex items-center justify-center text-sm text-[#52637A] dark:text-[#7DD3FC]">
               Run ATS analyses within this period to populate trend data.
             </div>
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={atsTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.18)" />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#151821',
-                      border: '1px solid #252936',
+                      backgroundColor: '#0A1020',
+                      border: '1px solid #1E2D4A',
                       borderRadius: 8,
                       color: '#f8fafc',
                       fontSize: 12,
                     }}
                   />
-                  <Line type="monotone" dataKey="score" stroke="#22d3ee" strokeWidth={2.5} dot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="score" stroke="#6366F1" strokeWidth={2.5} dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -208,26 +208,26 @@ export function CareerAnalytics() {
         <Surface className="p-6">
           <h2 className="text-sm font-semibold mb-4">Workspace activity by module</h2>
           {activityByCategory.length === 0 ? (
-            <div className="h-60 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-60 flex items-center justify-center text-sm text-[#52637A] dark:text-[#7DD3FC]">
               Activity logs will appear here as you use each tool.
             </div>
           ) : (
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={activityByCategory}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.18)" />
                   <XAxis dataKey="category" tick={{ fontSize: 11, fill: '#94a3b8' }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#151821',
-                      border: '1px solid #252936',
+                      backgroundColor: '#0A1020',
+                      border: '1px solid #1E2D4A',
                       borderRadius: 8,
                       color: '#f8fafc',
                       fontSize: 12,
                     }}
                   />
-                  <Bar dataKey="count" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" fill="#6366F1" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -237,26 +237,26 @@ export function CareerAnalytics() {
         <Surface className="p-6">
           <h2 className="text-sm font-semibold mb-4">Skill assessment scores (%)</h2>
           {assessmentChart.length === 0 ? (
-            <div className="h-60 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-60 flex items-center justify-center text-sm text-[#52637A] dark:text-[#7DD3FC]">
               Complete assessments in the Skill Assessment Center to track progress.
             </div>
           ) : (
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={assessmentChart}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.18)" />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#151821',
-                      border: '1px solid #252936',
+                      backgroundColor: '#0A1020',
+                      border: '1px solid #1E2D4A',
                       borderRadius: 8,
                       color: '#f8fafc',
                       fontSize: 12,
                     }}
                   />
-                  <Bar dataKey="percent" fill="#22d3ee" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="percent" fill="#38BDF8" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -267,28 +267,28 @@ export function CareerAnalytics() {
       <Surface className="p-6">
         <h2 className="text-sm font-semibold mb-4">Interview practice progression</h2>
         {interviewTrend.length === 0 ? (
-          <div className="py-10 text-center text-sm text-slate-500">
+          <div className="py-10 text-center text-sm text-[#52637A] dark:text-[#7DD3FC]">
             Complete mock interviews in Interview Lab to view score trends.
           </div>
         ) : (
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={interviewTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.18)" />
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#151821',
-                    border: '1px solid #252936',
+                    backgroundColor: '#0A1020',
+                    border: '1px solid #1E2D4A',
                     borderRadius: 8,
                     color: '#f8fafc',
                     fontSize: 12,
                   }}
                 />
-                <Line type="monotone" dataKey="overall" name="Overall" stroke="#6366f1" strokeWidth={2.5} />
-                <Line type="monotone" dataKey="technical" name="Technical" stroke="#22d3ee" strokeWidth={2} />
-                <Line type="monotone" dataKey="clarity" name="Clarity" stroke="#8b5cf6" strokeWidth={2} />
+                <Line type="monotone" dataKey="overall" name="Overall" stroke="#06B6D4" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="technical" name="Technical" stroke="#6366F1" strokeWidth={2} />
+                <Line type="monotone" dataKey="clarity" name="Clarity" stroke="#38BDF8" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>

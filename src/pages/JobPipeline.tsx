@@ -53,7 +53,7 @@ function AppCard({ app, onEdit }: { app: JobApplication; onEdit: () => void }) {
       {...listeners}
       {...attributes}
       onClick={onEdit}
-      className="p-3 rounded-lg border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#151821] hover:border-[#6366F1]/60 cursor-grab active:cursor-grabbing transition-colors space-y-1.5"
+      className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0F172A] hover:border-[#06B6D4]/60 cursor-grab active:cursor-grabbing transition-colors space-y-1.5"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="text-sm font-semibold truncate">{app.company}</div>
@@ -61,10 +61,10 @@ function AppCard({ app, onEdit }: { app: JobApplication; onEdit: () => void }) {
           <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">High</span>
         )}
       </div>
-      <div className="text-xs text-slate-500 dark:text-[#94A3B8] truncate">{app.role}</div>
-      <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+      <div className="text-xs text-[#52637A] dark:text-[#CBD5E1] truncate">{app.role}</div>
+      <div className="flex items-center justify-between text-[11px] text-[#475569] dark:text-[#22D3EE] pt-1">
         <span className="truncate">{app.workArrangement || app.location || 'Remote'}</span>
-        {app.interviewDate && <span className="font-mono-code text-[#6366F1] shrink-0">{app.interviewDate}</span>}
+        {app.interviewDate && <span className="font-mono-code text-[#0284C7] dark:text-[#7DD3FC] shrink-0">{app.interviewDate}</span>}
       </div>
     </div>
   );
@@ -85,13 +85,13 @@ function StageColumn({
       ref={setNodeRef}
       className={`min-w-[215px] w-[215px] shrink-0 rounded-xl border p-3 transition-colors ${
         isOver
-          ? 'border-[#6366F1] bg-[#6366F1]/5'
-          : 'border-slate-200 dark:border-[#252936] bg-slate-50/70 dark:bg-[#101218]'
+          ? 'border-[#0284C7] bg-[#06B6D4]/6'
+          : 'border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF]/82 dark:bg-[#0A1020]'
       }`}
     >
       <div className="flex items-center justify-between mb-3 px-1 gap-2">
         <span className="text-xs font-semibold truncate">{stage}</span>
-        <span className="text-xs font-mono-code text-slate-400 shrink-0">{items.length}</span>
+        <span className="text-xs font-mono-code text-[#475569] dark:text-[#22D3EE] shrink-0">{items.length}</span>
       </div>
       <div className="space-y-2 min-h-[140px]">
         {items.map((app) => (
@@ -330,7 +330,7 @@ export function JobPipeline() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Job Pipeline</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             Track applications across all 10 stages with drag-and-drop, calendar reminders, CSV export, and AI prep packages.
           </p>
         </div>
@@ -351,24 +351,24 @@ export function JobPipeline() {
             <option value="Medium">Medium</option>
             <option value="Low">Low</option>
           </Select>
-          <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-[#151821] border border-slate-200 dark:border-[#252936] text-xs">
+          <div className="inline-flex p-1 rounded-lg bg-[#E2E8F2]/65 dark:bg-[#0F172A] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs">
             <button
               onClick={() => setView('board')}
-              className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${view === 'board' ? 'bg-white dark:bg-[#252936] shadow-sm font-medium' : 'text-slate-500'}`}
+              className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${view === 'board' ? 'bg-[#F8FBFF] dark:bg-[#162036] shadow-sm font-medium' : 'text-[#52637A] dark:text-[#7DD3FC]'}`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               Board
             </button>
             <button
               onClick={() => setView('table')}
-              className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${view === 'table' ? 'bg-white dark:bg-[#252936] shadow-sm font-medium' : 'text-slate-500'}`}
+              className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${view === 'table' ? 'bg-[#F8FBFF] dark:bg-[#162036] shadow-sm font-medium' : 'text-[#52637A] dark:text-[#7DD3FC]'}`}
             >
               <List className="w-3.5 h-3.5" />
               Table
             </button>
             <button
               onClick={() => setView('calendar')}
-              className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${view === 'calendar' ? 'bg-white dark:bg-[#252936] shadow-sm font-medium' : 'text-slate-500'}`}
+              className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${view === 'calendar' ? 'bg-[#F8FBFF] dark:bg-[#162036] shadow-sm font-medium' : 'text-[#52637A] dark:text-[#7DD3FC]'}`}
             >
               <CalendarIcon className="w-3.5 h-3.5" />
               Calendar
@@ -410,7 +410,7 @@ export function JobPipeline() {
       {view === 'table' && (
         <Surface className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="border-b border-slate-200 dark:border-[#252936] text-xs text-slate-500">
+            <thead className="border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs text-[#52637A] dark:text-[#7DD3FC]">
               <tr>
                 <th className="px-4 py-3 font-medium">Company</th>
                 <th className="px-4 py-3 font-medium">Role</th>
@@ -423,19 +423,19 @@ export function JobPipeline() {
                 <th className="px-4 py-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-[#252936] text-xs">
+            <tbody className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A] text-xs">
               {filtered.map((app) => (
-                <tr key={app.id} className="hover:bg-slate-50 dark:hover:bg-[#101218]">
+                <tr key={app.id} className="hover:bg-[#F8FBFF] dark:hover:bg-[#0A1020]">
                   <td className="px-4 py-3 font-medium">{app.company}</td>
                   <td className="px-4 py-3">{app.role}</td>
                   <td className="px-4 py-3">{app.stage}</td>
                   <td className="px-4 py-3">{app.priority || 'Medium'}</td>
-                  <td className="px-4 py-3 text-slate-500">{app.workArrangement || '—'}</td>
-                  <td className="px-4 py-3 font-mono-code text-slate-500">{app.salary || '—'}</td>
-                  <td className="px-4 py-3 font-mono-code text-slate-500">{app.interviewDate || '—'}</td>
-                  <td className="px-4 py-3 font-mono-code text-slate-500">{app.followUpDate || '—'}</td>
+                  <td className="px-4 py-3 text-[#52637A] dark:text-[#7DD3FC]">{app.workArrangement || '—'}</td>
+                  <td className="px-4 py-3 font-mono-code text-[#52637A] dark:text-[#7DD3FC]">{app.salary || '—'}</td>
+                  <td className="px-4 py-3 font-mono-code text-[#52637A] dark:text-[#7DD3FC]">{app.interviewDate || '—'}</td>
+                  <td className="px-4 py-3 font-mono-code text-[#52637A] dark:text-[#7DD3FC]">{app.followUpDate || '—'}</td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <button onClick={() => openEdit(app)} className="text-[#6366F1] hover:underline mr-3 cursor-pointer">
+                    <button onClick={() => openEdit(app)} className="text-[#0284C7] dark:text-[#7DD3FC] hover:underline mr-3 cursor-pointer">
                       Open
                     </button>
                     <button onClick={() => deleteApplication(app.id)} className="text-red-500 hover:underline cursor-pointer">
@@ -446,7 +446,7 @@ export function JobPipeline() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={9} className="px-4 py-10 text-center text-[#52637A] dark:text-[#7DD3FC]">
                     No applications match your filter.
                   </td>
                 </tr>
@@ -480,7 +480,7 @@ export function JobPipeline() {
                 </Button>
               </div>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-500">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[#52637A] dark:text-[#7DD3FC]">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
                 <div key={d} className="py-1">{d}</div>
               ))}
@@ -493,11 +493,11 @@ export function JobPipeline() {
                     key={idx}
                     className={`min-h-[82px] p-1.5 rounded-lg border text-xs ${
                       cell.day
-                        ? 'border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218]'
+                        ? 'border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020]'
                         : 'border-transparent bg-transparent'
                     }`}
                   >
-                    {cell.day && <div className="font-mono-code text-[11px] text-slate-500 mb-1">{cell.day}</div>}
+                    {cell.day && <div className="font-mono-code text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">{cell.day}</div>}
                     <div className="space-y-1">
                       {evs.map((ev, i) => (
                         <button
@@ -505,8 +505,8 @@ export function JobPipeline() {
                           onClick={() => openEdit(ev.app)}
                           className={`w-full text-left text-[10px] px-1.5 py-0.5 rounded truncate cursor-pointer ${
                             ev.kind === 'interview'
-                              ? 'bg-[#6366F1]/15 text-[#4F46E5] dark:text-[#A5B4FC]'
-                              : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
+                              ? 'bg-[#06B6D4]/15 text-[#0369A1] dark:text-[#F1F5F9]'
+                              : 'bg-[#6366F1]/15 text-[#475569] dark:text-[#7DD3FC]'
                           }`}
                         >
                           {ev.label}
@@ -522,21 +522,21 @@ export function JobPipeline() {
           <Surface className="lg:col-span-4 p-5 space-y-3 h-fit">
             <h2 className="text-sm font-semibold">Upcoming schedule &amp; follow-ups</h2>
             {followUps.length === 0 ? (
-              <p className="text-xs text-slate-500">Add interview or follow-up dates inside any job card.</p>
+              <p className="text-xs text-[#52637A] dark:text-[#7DD3FC]">Add interview or follow-up dates inside any job card.</p>
             ) : (
               <div className="space-y-2.5">
                 {followUps.map((app) => (
                   <button
                     key={app.id}
                     onClick={() => openEdit(app)}
-                    className="w-full text-left p-3 rounded-lg border border-slate-200 dark:border-[#252936] hover:border-[#6366F1] cursor-pointer space-y-1"
+                    className="w-full text-left p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] hover:border-[#0284C7] cursor-pointer space-y-1"
                   >
                     <div className="text-xs font-semibold">{app.company} — {app.role}</div>
                     {app.interviewDate && (
-                      <div className="text-[11px] text-[#6366F1] font-mono-code">Interview: {app.interviewDate}</div>
+                      <div className="text-[11px] text-[#0284C7] dark:text-[#7DD3FC] font-mono-code">Interview: {app.interviewDate}</div>
                     )}
                     {app.followUpDate && (
-                      <div className="text-[11px] text-cyan-600 dark:text-cyan-400 font-mono-code">Follow-up: {app.followUpDate}</div>
+                      <div className="text-[11px] text-[#0891B2] dark:text-[#7DD3FC] font-mono-code">Follow-up: {app.followUpDate}</div>
                     )}
                   </button>
                 ))}
@@ -676,20 +676,20 @@ export function JobPipeline() {
           </div>
 
           {activeEditing?.timeline && activeEditing.timeline.length > 0 && (
-            <div className="pt-2 border-t border-slate-200 dark:border-[#252936]">
-              <div className="text-xs font-semibold text-slate-500 mb-2">Timeline</div>
+            <div className="pt-2 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
+              <div className="text-xs font-semibold text-[#52637A] dark:text-[#7DD3FC] mb-2">Timeline</div>
               <div className="space-y-1.5 text-xs">
                 {activeEditing.timeline.map((t, idx) => (
-                  <div key={idx} className="flex items-center justify-between gap-3 text-slate-600 dark:text-[#94A3B8]">
+                  <div key={idx} className="flex items-center justify-between gap-3 text-[#334155] dark:text-[#CBD5E1]">
                     <span>{t.event}</span>
-                    <span className="font-mono-code text-[11px] text-slate-400 shrink-0">{t.date}</span>
+                    <span className="font-mono-code text-[11px] text-[#475569] dark:text-[#22D3EE] shrink-0">{t.date}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-[#252936]">
+          <div className="flex items-center justify-between pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
             {editingId ? (
               <Button
                 variant="ghost"
@@ -722,43 +722,43 @@ export function JobPipeline() {
       >
         {prepPackage && (
           <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1 text-xs">
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#101218] border border-slate-200 dark:border-[#252936]">
+            <div className="p-3.5 rounded-lg bg-[#F8FBFF] dark:bg-[#0A1020] border border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
               <div className="font-semibold mb-1">Alignment summary</div>
-              <p className="text-slate-600 dark:text-[#94A3B8] leading-relaxed">{prepPackage.summary}</p>
+              <p className="text-[#334155] dark:text-[#CBD5E1] leading-relaxed">{prepPackage.summary}</p>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-[#252936]">
+              <div className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                 <div className="font-semibold mb-1.5">Missing skills</div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-[#94A3B8]">
+                <ul className="list-disc pl-4 space-y-1 text-[#334155] dark:text-[#CBD5E1]">
                   {prepPackage.missingSkills.map((s, i) => <li key={i}>{s}</li>)}
                 </ul>
               </div>
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-[#252936]">
+              <div className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                 <div className="font-semibold mb-1.5">Resume improvements</div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-[#94A3B8]">
+                <ul className="list-disc pl-4 space-y-1 text-[#334155] dark:text-[#CBD5E1]">
                   {prepPackage.resumeImprovements.map((s, i) => <li key={i}>{s}</li>)}
                 </ul>
               </div>
             </div>
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-[#252936]">
+            <div className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
               <div className="font-semibold mb-1.5">Interview questions to rehearse</div>
-              <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-[#94A3B8]">
+              <ul className="list-disc pl-4 space-y-1 text-[#334155] dark:text-[#CBD5E1]">
                 {prepPackage.interviewQuestions.map((s, i) => <li key={i}>{s}</li>)}
               </ul>
             </div>
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-[#252936]">
+            <div className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
               <div className="font-semibold mb-1.5">Preparation checklist</div>
-              <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-[#94A3B8]">
+              <ul className="list-disc pl-4 space-y-1 text-[#334155] dark:text-[#CBD5E1]">
                 {prepPackage.prepChecklist.map((s, i) => <li key={i}>{s}</li>)}
               </ul>
             </div>
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-[#252936]">
+            <div className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
               <div className="font-semibold mb-1.5">Proposed cover letter draft</div>
-              <p className="whitespace-pre-wrap text-slate-600 dark:text-[#94A3B8] leading-relaxed">
+              <p className="whitespace-pre-wrap text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
                 {prepPackage.coverLetterDraft}
               </p>
             </div>
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-[#252936]">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
               <Button variant="outline" onClick={() => setPrepOpen(false)}>Discard</Button>
               <Button onClick={applyPrepPackage}>Approve &amp; Save Draft + Notes</Button>
             </div>

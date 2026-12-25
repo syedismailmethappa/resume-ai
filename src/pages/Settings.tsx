@@ -117,7 +117,7 @@ export function Settings() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+        <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
           Manage your profile, appearance, language, AI privacy consent, plan overview, security, and data exports.
         </p>
       </div>
@@ -161,17 +161,17 @@ export function Settings() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold">Appearance</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Choose light, dark, or match your operating system.</p>
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-0.5">Choose light, dark, or match your operating system.</p>
           </div>
-          <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-[#252936] text-xs">
+          <div className="inline-flex p-1 rounded-lg bg-[#E2E8F2]/65 dark:bg-[#0A1020] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs">
             {themeOptions.map(({ value, label, icon: Icon }) => (
               <button
                 key={value}
                 onClick={() => state.setTheme(value)}
                 className={`px-3 py-1.5 rounded inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                   state.theme === value
-                    ? 'bg-white dark:bg-[#252936] font-medium shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-[#F8FBFF] dark:bg-[#162036] font-medium shadow-sm'
+                    : 'text-[#52637A] dark:text-[#7DD3FC] hover:text-[#0B1120] dark:hover:text-[#F1F5F9]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -181,10 +181,10 @@ export function Settings() {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-slate-200 dark:border-[#252936] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-sm font-medium">Preferred AI &amp; interview language</div>
-            <p className="text-xs text-slate-500 mt-0.5">Applied as the default language in Interview Lab.</p>
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-0.5">Applied as the default language in Interview Lab.</p>
           </div>
           <Select
             value={state.language}
@@ -196,10 +196,10 @@ export function Settings() {
           </Select>
         </div>
 
-        <div className="pt-4 border-t border-slate-200 dark:border-[#252936] flex items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] flex items-center justify-between gap-4">
           <div>
             <div className="text-sm font-medium">{user.email}</div>
-            <div className="text-xs text-slate-500 mt-0.5">
+            <div className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-0.5">
               {user.emailVerified ? 'Email verified in workspace' : 'Email not yet verified'}
             </div>
           </div>
@@ -214,10 +214,10 @@ export function Settings() {
       {/* AI Privacy & Notifications */}
       <Surface className="p-6 space-y-5">
         <div className="flex items-start gap-3">
-          <Shield className="w-4 h-4 text-[#6366F1] shrink-0 mt-0.5" />
+          <Shield className="w-4 h-4 text-[#0284C7] dark:text-[#7DD3FC] shrink-0 mt-0.5" />
           <div className="space-y-2 flex-1">
             <h2 className="text-base font-semibold">AI privacy &amp; consent</h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] leading-relaxed">
               When you run AI actions (ATS advice, mock interviews, cover letters, coding hints), only the relevant text excerpt is sent through our server proxy to Google Gemini. Requests set <code className="font-mono-code">store: false</code> and raw audio/video is never saved.
             </p>
             <label className="flex items-center gap-2 text-xs cursor-pointer pt-1">
@@ -225,25 +225,25 @@ export function Settings() {
                 type="checkbox"
                 checked={state.aiConsentGiven}
                 onChange={(e) => state.setAIConsent(e.target.checked)}
-                className="accent-[#6366F1]"
+                className="accent-[#0284C7]"
               />
               <span>I consent to sending selected career text to the server-side Gemini proxy for AI assistance.</span>
             </label>
           </div>
         </div>
 
-        <div className="pt-4 border-t border-slate-200 dark:border-[#252936] space-y-2 text-xs">
-          <div className="font-semibold text-slate-500 mb-2">Notification preferences (in-app)</div>
+        <div className="pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-2 text-xs">
+          <div className="font-semibold text-[#52637A] dark:text-[#7DD3FC] mb-2">Notification preferences (in-app)</div>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={notifyInterviews} onChange={(e) => setNotifyInterviews(e.target.checked)} className="accent-[#6366F1]" />
+            <input type="checkbox" checked={notifyInterviews} onChange={(e) => setNotifyInterviews(e.target.checked)} className="accent-[#0284C7]" />
             <span>Upcoming interview reminders</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={notifyFollowUps} onChange={(e) => setNotifyFollowUps(e.target.checked)} className="accent-[#6366F1]" />
+            <input type="checkbox" checked={notifyFollowUps} onChange={(e) => setNotifyFollowUps(e.target.checked)} className="accent-[#0284C7]" />
             <span>Application follow-up date alerts</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={notifyRoadmap} onChange={(e) => setNotifyRoadmap(e.target.checked)} className="accent-[#6366F1]" />
+            <input type="checkbox" checked={notifyRoadmap} onChange={(e) => setNotifyRoadmap(e.target.checked)} className="accent-[#0284C7]" />
             <span>Weekly roadmap milestone nudges</span>
           </label>
         </div>
@@ -254,11 +254,11 @@ export function Settings() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold">Plans &amp; billing</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-0.5">
               Billing is currently disabled (<code className="font-mono-code">ENABLE_BILLING=false</code>). No payment card or transaction is processed.
             </p>
           </div>
-          <span className="text-xs font-mono-code text-slate-500">AI actions logged: {state.aiUsageCount}</span>
+          <span className="text-xs font-mono-code text-[#52637A] dark:text-[#7DD3FC]">AI actions logged: {state.aiUsageCount}</span>
         </div>
         <div className="grid md:grid-cols-3 gap-4">
           {PLANS.map((plan) => (
@@ -266,21 +266,21 @@ export function Settings() {
               key={plan.name}
               className={`p-4 rounded-xl border space-y-3 ${
                 plan.current
-                  ? 'border-[#6366F1] bg-[#6366F1]/5'
-                  : 'border-slate-200 dark:border-[#252936] bg-slate-50/50 dark:bg-[#101218]'
+                  ? 'border-[#0284C7] bg-[#06B6D4]/6'
+                  : 'border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF]/70 dark:bg-[#0A1020]'
               }`}
             >
               <div>
                 <div className="text-sm font-semibold">{plan.name}</div>
                 <div className="mt-1 flex items-baseline gap-0.5">
                   <span className="font-display text-2xl font-bold tabular-nums">{plan.price}</span>
-                  <span className="text-xs text-slate-500">{plan.period}</span>
+                  <span className="text-xs text-[#52637A] dark:text-[#7DD3FC]">{plan.period}</span>
                 </div>
               </div>
-              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-[#94A3B8]">
+              <ul className="space-y-1.5 text-xs text-[#334155] dark:text-[#CBD5E1]">
                 {plan.features.map((f) => (
                   <li key={f} className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-[#6366F1] shrink-0 mt-0.5" />
+                    <Check className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#7DD3FC] shrink-0 mt-0.5" />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -314,16 +314,16 @@ export function Settings() {
           Update Password
         </Button>
 
-        <div className="pt-4 border-t border-slate-200 dark:border-[#252936] space-y-2">
-          <div className="text-xs font-semibold text-slate-500">Active browser sessions</div>
+        <div className="pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-2">
+          <div className="text-xs font-semibold text-[#52637A] dark:text-[#7DD3FC]">Active browser sessions</div>
           {user.sessions.map((sess) => (
             <div
               key={sess.id}
-              className="flex items-center justify-between gap-3 p-3 rounded-lg bg-slate-50 dark:bg-[#101218] text-xs"
+              className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[#F8FBFF] dark:bg-[#0A1020] text-xs"
             >
               <div>
                 <div className="font-medium">{sess.device}</div>
-                <div className="text-slate-500">Last active {formatRelativeTime(sess.lastActive)}</div>
+                <div className="text-[#52637A] dark:text-[#7DD3FC]">Last active {formatRelativeTime(sess.lastActive)}</div>
               </div>
               {sess.current ? (
                 <span className="text-emerald-600 dark:text-emerald-400">Current</span>
@@ -345,7 +345,7 @@ export function Settings() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold">Personal data export</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-0.5">
               Download a JSON archive of your profile, resumes, analyses, interviews, conversations, and applications.
             </p>
           </div>
@@ -355,10 +355,10 @@ export function Settings() {
           </Button>
         </div>
 
-        <div className="pt-4 border-t border-slate-200 dark:border-[#252936] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-sm font-semibold text-red-600 dark:text-red-400">Delete account</div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-0.5">
               Permanently remove your account and all saved workspace data from this browser.
             </p>
           </div>

@@ -35,6 +35,23 @@ function isValidResult(data: unknown): data is SandboxRunResult {
   ) {
     return false;
   }
+  for (const item of obj.results) {
+    if (typeof item !== 'object' || item === null) return false;
+    const r = item as Record<string, unknown>;
+    if (
+      typeof r.passed !== 'boolean' ||
+      typeof r.input !== 'string' ||
+      typeof r.expected !== 'string' ||
+      typeof r.actual !== 'string' ||
+      typeof r.durationMs !== 'number' ||
+      !Number.isFinite(r.durationMs)
+    ) {
+      return false;
+    }
+  }
+  for (const log of obj.logs) {
+    if (typeof log !== 'string') return false;
+  }
   return true;
 }
 

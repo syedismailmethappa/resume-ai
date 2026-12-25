@@ -12,15 +12,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', type = 'button', ...props }, ref) => {
     const variants: Record<string, string> = {
       primary:
-        'bg-[#6366F1] text-white hover:bg-[#5558E6] active:bg-[#4F46E5] shadow-sm disabled:opacity-50',
+        'bg-[#0284C7] dark:bg-[#0891B2] text-white hover:bg-[#0369A1] dark:hover:bg-[#06B6D4] active:bg-[#075985] shadow-sm shadow-cyan-500/20 disabled:opacity-50',
       secondary:
-        'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white disabled:opacity-50',
+        'bg-[#0F172A] text-white hover:bg-[#1E293B] dark:bg-[#E2E8F0] dark:text-[#050811] dark:hover:bg-white disabled:opacity-50',
       outline:
-        'border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#151821] text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1C202C] disabled:opacity-50',
+        'border border-[#C8D6E8] dark:border-[#1E2D4A] bg-[#F8FBFF]/90 dark:bg-[#0F172A]/90 text-[#0B1120] dark:text-[#F1F5F9] hover:bg-[#E2E8F0] dark:hover:bg-[#162036] hover:border-[#38BDF8]/60 disabled:opacity-50',
       ghost:
-        'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1C202C] hover:text-slate-900 dark:hover:text-white disabled:opacity-50',
+        'text-[#334155] dark:text-[#CBD5E1] hover:bg-[#E2E8F0]/80 dark:hover:bg-[#162036]/80 hover:text-[#0B1120] dark:hover:text-white disabled:opacity-50',
       danger:
-        'bg-red-600 text-white hover:bg-red-700 disabled:opacity-50',
+        'bg-[#BE123C] text-white hover:bg-[#9F1239] disabled:opacity-50',
     };
     const sizes: Record<string, string> = {
       sm: 'h-8 px-3 text-xs rounded-md gap-1.5',
@@ -33,7 +33,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          'inline-flex items-center font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#08090D] cursor-pointer disabled:cursor-not-allowed',
+          'inline-flex items-center font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FBFF] dark:focus-visible:ring-offset-[#050811] cursor-pointer disabled:cursor-not-allowed',
           variants[variant],
           sizes[size],
           className
@@ -51,7 +51,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'w-full h-10 px-3 text-sm rounded-lg border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218] text-slate-900 dark:text-[#F8FAFC] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/50 focus:border-[#6366F1] transition-colors',
+        'w-full h-10 px-3 text-sm rounded-lg border border-[#C8D6E8] dark:border-[#1E2D4A] bg-white/95 dark:bg-[#0A1020] text-[#0B1120] dark:text-[#F1F5F9] placeholder:text-[#52637A]/65 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/45 focus:border-[#0284C7] dark:focus:border-[#22D3EE] transition-colors',
         className
       )}
       {...props}
@@ -67,7 +67,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'w-full px-3 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218] text-slate-900 dark:text-[#F8FAFC] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/50 focus:border-[#6366F1] transition-colors resize-y',
+      'w-full px-3 py-2.5 text-sm rounded-lg border border-[#C8D6E8] dark:border-[#1E2D4A] bg-white/95 dark:bg-[#0A1020] text-[#0B1120] dark:text-[#F1F5F9] placeholder:text-[#52637A]/65 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/45 focus:border-[#0284C7] dark:focus:border-[#22D3EE] transition-colors resize-y',
       className
     )}
     {...props}
@@ -80,7 +80,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'w-full h-10 px-3 text-sm rounded-lg border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218] text-slate-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/50 focus:border-[#6366F1] transition-colors',
+        'w-full h-10 px-3 text-sm rounded-lg border border-[#C8D6E8] dark:border-[#1E2D4A] bg-white/95 dark:bg-[#0A1020] text-[#0B1120] dark:text-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/45 focus:border-[#0284C7] dark:focus:border-[#22D3EE] transition-colors',
         className
       )}
       {...props}
@@ -100,7 +100,7 @@ export function Surface({
   return (
     <div
       className={cn(
-        'rounded-xl border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#151821]',
+        'rounded-xl border border-[#C8D6E8]/90 dark:border-[#1E2D4A] bg-[#F8FBFF]/90 dark:bg-[#0F172A]/85 backdrop-blur-sm',
         className
       )}
     >
@@ -146,22 +146,22 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full rounded-xl border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#151821] shadow-2xl max-h-[88vh] flex flex-col',
+          'w-full rounded-xl border border-[#C8D6E8] dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0F172A] shadow-2xl max-h-[88vh] flex flex-col',
           maxW
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-[#252936]">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#C8D6E8]/80 dark:border-[#1E2D4A]">
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-[#F8FAFC]">{title}</h3>
+            <h3 className="text-base font-semibold text-[#0B1120] dark:text-[#F1F5F9]">{title}</h3>
             {description && (
-              <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">{description}</p>
+              <p className="mt-1 text-xs text-[#334155] dark:text-[#CBD5E1]">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-[#1E2230] hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            className="p-1.5 rounded-md text-[#334155] dark:text-[#CBD5E1] hover:bg-[#E2E8F0] dark:hover:bg-[#162036] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -189,7 +189,7 @@ export function ScoreRing({
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
   const strokeColor =
-    clamped >= 78 ? '#22D3EE' : clamped >= 55 ? '#6366F1' : '#F59E0B';
+    clamped >= 78 ? '#10B981' : clamped >= 55 ? '#F97316' : '#FACC15';
 
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
@@ -201,7 +201,7 @@ export function ScoreRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-slate-200 dark:text-[#252936]"
+          className="text-[#E2E8F0] dark:text-[#1E2D4A]"
         />
         <circle
           cx={size / 2}
@@ -217,11 +217,11 @@ export function ScoreRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display font-bold tabular-nums text-slate-900 dark:text-[#F8FAFC]" style={{ fontSize: size * 0.24 }}>
+        <span className="font-display font-bold tabular-nums text-[#0B1120] dark:text-[#F1F5F9]" style={{ fontSize: size * 0.24 }}>
           {clamped}
         </span>
         {label && (
-          <span className="text-[10px] text-slate-500 dark:text-[#94A3B8]">{label}</span>
+          <span className="text-[10px] text-[#334155] dark:text-[#CBD5E1]">{label}</span>
         )}
       </div>
     </div>
@@ -257,7 +257,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'animate-pulse rounded-md bg-slate-200 dark:bg-[#1E2230]',
+        'animate-pulse rounded-md bg-[#E2E8F0] dark:bg-[#162036]',
         className
       )}
     />
@@ -295,10 +295,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             className={cn(
               'pointer-events-auto px-4 py-2.5 rounded-lg border text-sm shadow-lg transition-all',
               item.tone === 'error'
-                ? 'bg-red-950/95 border-red-800 text-red-100'
+                ? 'bg-[#881337] border-[#FB7185] text-white'
                 : item.tone === 'success'
-                ? 'bg-slate-900 border-cyan-700/70 text-white'
-                : 'bg-white dark:bg-[#151821] border-slate-200 dark:border-[#252936] text-slate-900 dark:text-[#F8FAFC]'
+                ? 'bg-[#0E7490] border-[#22D3EE] text-white'
+                : 'bg-[#F8FBFF] dark:bg-[#0F172A] border-[#C8D6E8] dark:border-[#1E2D4A] text-[#0B1120] dark:text-[#F1F5F9]'
             )}
           >
             {item.title}

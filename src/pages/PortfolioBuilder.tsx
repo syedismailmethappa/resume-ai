@@ -86,7 +86,7 @@ export function PortfolioBuilder() {
     return (
       <div className="max-w-3xl mx-auto px-6 py-20 text-center">
         <h1 className="font-display text-2xl font-bold">AI Portfolio Builder</h1>
-        <p className="mt-2 text-sm text-slate-500">Create a resume first to generate your personal portfolio website.</p>
+        <p className="mt-2 text-sm text-[#52637A] dark:text-[#7DD3FC]">Create a resume first to generate your personal portfolio website.</p>
       </div>
     );
   }
@@ -121,7 +121,7 @@ export function PortfolioBuilder() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Portfolio Builder</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             Choose from 6 responsive themes, configure privacy controls, and export a clean static HTML/CSS/JS ZIP archive.
           </p>
         </div>
@@ -177,8 +177,8 @@ export function PortfolioBuilder() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-[#252936] space-y-2 text-xs">
-            <div className="font-semibold text-slate-500">Visible sections</div>
+          <div className="pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-2 text-xs">
+            <div className="font-semibold text-[#52637A] dark:text-[#7DD3FC]">Visible sections</div>
             {(
               [
                 ['showProjects', 'Projects'],
@@ -193,16 +193,16 @@ export function PortfolioBuilder() {
                   type="checkbox"
                   checked={portfolio[key]}
                   onChange={(e) => updatePortfolio({ [key]: e.target.checked })}
-                  className="accent-[#6366F1]"
+                  className="accent-[#0284C7]"
                 />
                 <span>{label}</span>
               </label>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-[#252936] space-y-2 text-xs">
-            <div className="font-semibold text-slate-500 inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#6366F1]" />
+          <div className="pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-2 text-xs">
+            <div className="font-semibold text-[#52637A] dark:text-[#7DD3FC] inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#7DD3FC]" />
               Privacy &amp; contact exposure
             </div>
             {(
@@ -217,25 +217,25 @@ export function PortfolioBuilder() {
                   type="checkbox"
                   checked={portfolio[key]}
                   onChange={(e) => updatePortfolio({ [key]: e.target.checked })}
-                  className="accent-[#6366F1]"
+                  className="accent-[#0284C7]"
                 />
                 <span>{label}</span>
               </label>
             ))}
 
-            <div className="mt-3 p-3 rounded-lg bg-slate-50 dark:bg-[#101218] border border-slate-200 dark:border-[#252936] space-y-2">
+            <div className="mt-3 p-3 rounded-lg bg-[#F8FBFF] dark:bg-[#0A1020] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-2">
               <label className="flex items-start gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={portfolio.publicEnabled}
                   onChange={(e) => updatePortfolio({ publicEnabled: e.target.checked })}
-                  className="accent-[#6366F1] mt-0.5"
+                  className="accent-[#0284C7] mt-0.5"
                 />
                 <span className="leading-snug">
                   Mark ready for public hosting (off by default — requires explicit confirmation)
                 </span>
               </label>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#52637A] dark:text-[#7DD3FC]">
                 {portfolio.publicEnabled ? (
                   <>
                     <Globe className="w-3.5 h-3.5 text-emerald-500" />
@@ -251,10 +251,10 @@ export function PortfolioBuilder() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-[#252936] space-y-2.5">
-            <div className="text-xs font-semibold text-slate-500">SEO metadata</div>
+          <div className="pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-2.5">
+            <div className="text-xs font-semibold text-[#52637A] dark:text-[#7DD3FC]">SEO metadata</div>
             <div>
-              <label className="block text-[11px] text-slate-500 mb-1">Page title</label>
+              <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Page title</label>
               <Input
                 value={portfolio.seoTitle}
                 onChange={(e) => updatePortfolio({ seoTitle: e.target.value })}
@@ -263,7 +263,7 @@ export function PortfolioBuilder() {
               />
             </div>
             <div>
-              <label className="block text-[11px] text-slate-500 mb-1">Meta description</label>
+              <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Meta description</label>
               <Textarea
                 rows={2}
                 value={portfolio.seoDescription}

@@ -255,7 +255,7 @@ export function InterviewLab() {
   // ---------- ROOM VIEW ----------
   if (phase === 'room') {
     return (
-      <div className="fixed inset-0 z-50 bg-[#08090D] text-[#F8FAFC] flex flex-col">
+      <div className="fixed inset-0 z-50 bg-[#060B17] text-[#F1F5F9] flex flex-col">
         <img
           src="/src/assets/images/interview_room_backdrop_1798173819149.jpg"
           alt="Interview studio backdrop"
@@ -264,21 +264,21 @@ export function InterviewLab() {
         />
         <div className="relative z-10 flex flex-col h-full">
           {/* Room Header */}
-          <div className="h-14 px-6 border-b border-white/10 bg-[#08090D]/75 backdrop-blur-md flex items-center justify-between gap-4">
+          <div className="h-14 px-6 border-b border-white/10 bg-[#050811]/80 backdrop-blur-md flex items-center justify-between gap-4">
             <div className="text-sm font-medium truncate">
-              {config.mode} · <span className="text-slate-400">{config.jobRole}</span>
+              {config.mode} · <span className="text-[#475569] dark:text-[#22D3EE]">{config.jobRole}</span>
             </div>
             <div className="flex items-center gap-4 text-xs">
-              <span className="font-mono-code text-slate-300">
+              <span className="font-mono-code text-[#7DD3FC]">
                 Q{Math.min(turns.length + 1, config.questionCount)}/{config.questionCount}
               </span>
-              <span className="font-mono-code text-[#22D3EE]">{formatTimer(elapsedSec)}</span>
+              <span className="font-mono-code text-[#0891B2] dark:text-[#7DD3FC]">{formatTimer(elapsedSec)}</span>
               <button
                 onClick={() => setSpeechEnabled((v) => !v)}
                 className="p-1.5 rounded-md hover:bg-white/10 cursor-pointer"
                 title={speechEnabled ? 'Mute AI voice' : 'Enable AI voice'}
               >
-                {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+                {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-[#52637A] dark:text-[#7DD3FC]" />}
               </button>
               <Button size="sm" variant="outline" onClick={() => setPaused((p) => !p)} className="border-white/20 bg-white/5 text-white hover:bg-white/10">
                 {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
@@ -300,7 +300,7 @@ export function InterviewLab() {
             {/* Animated AI Interviewer Emblem */}
             <div className="flex flex-col items-center gap-3">
               <div
-                className={`w-20 h-20 rounded-full border border-[#6366F1]/60 bg-[#6366F1]/15 flex items-center justify-center transition-transform duration-300 ${
+                className={`w-20 h-20 rounded-full border border-[#06B6D4]/60 bg-[#06B6D4]/15 flex items-center justify-center transition-transform duration-300 ${
                   speaking ? 'scale-105 shadow-[0_0_40px_rgba(99,102,241,0.45)]' : ''
                 }`}
               >
@@ -308,7 +308,7 @@ export function InterviewLab() {
                   {[0.5, 0.9, 1, 0.7, 0.45].map((h, idx) => (
                     <span
                       key={idx}
-                      className={`w-1 rounded-full bg-gradient-to-t from-[#6366F1] to-[#22D3EE] transition-all duration-300 ${
+                      className={`w-1 rounded-full bg-gradient-to-t from-[#06B6D4] to-[#6366F1] transition-all duration-300 ${
                         speaking || loadingAI ? 'animate-pulse' : 'opacity-60'
                       }`}
                       style={{ height: `${(speaking || loadingAI ? h : 0.3) * 28}px` }}
@@ -316,7 +316,7 @@ export function InterviewLab() {
                   ))}
                 </div>
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-[#475569] dark:text-[#22D3EE]">
                 {loadingAI
                   ? 'Preparing next question...'
                   : speaking
@@ -328,18 +328,18 @@ export function InterviewLab() {
             </div>
 
             {/* Question Card */}
-            <div className="w-full p-6 rounded-xl border border-white/15 bg-[#101218]/90 backdrop-blur-md">
+            <div className="w-full p-6 rounded-xl border border-white/15 bg-[#0A1020]/92 backdrop-blur-md">
               {currentQ?.acknowledgment && (
-                <p className="text-xs text-slate-400 mb-3">{currentQ.acknowledgment}</p>
+                <p className="text-xs text-[#475569] dark:text-[#22D3EE] mb-3">{currentQ.acknowledgment}</p>
               )}
-              <div className="text-[11px] font-medium text-[#22D3EE] mb-1.5">
+              <div className="text-[11px] font-medium text-[#0891B2] dark:text-[#7DD3FC] mb-1.5">
                 {currentQ?.competency || 'Interview Question'}
               </div>
               <p className="text-lg sm:text-xl font-medium leading-relaxed text-white">
                 {loadingAI && !currentQ ? 'Generating opening question...' : currentQ?.question}
               </p>
               {!config.realisticMode && currentQ?.hint && (
-                <p className="mt-4 pt-3 border-t border-white/10 text-xs text-slate-300">
+                <p className="mt-4 pt-3 border-t border-white/10 text-xs text-[#7DD3FC]">
                   Practice hint: {currentQ.hint}
                 </p>
               )}
@@ -357,7 +357,7 @@ export function InterviewLab() {
                     : 'Type your answer here or use Microphone controls below. Raw audio is not stored.'
                 }
                 disabled={loadingAI || paused}
-                className="w-full p-4 rounded-xl border border-white/15 bg-[#101218]/90 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                className="w-full p-4 rounded-xl border border-white/15 bg-[#0A1020]/92 text-sm text-white placeholder:text-[#52637A] focus:outline-none focus:ring-2 focus:ring-[#22D3EE]"
               />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -377,7 +377,7 @@ export function InterviewLab() {
                     size="sm"
                     onClick={() => submitAnswer(true)}
                     disabled={loadingAI}
-                    className="text-slate-300 hover:bg-white/10"
+                    className="text-[#7DD3FC] hover:bg-white/10"
                   >
                     <SkipForward className="w-4 h-4" />
                     Skip
@@ -402,7 +402,7 @@ export function InterviewLab() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight">Interview Practice Report</h1>
-            <p className="text-sm text-slate-500 dark:text-[#94A3B8]">
+            <p className="text-sm text-[#52637A] dark:text-[#CBD5E1]">
               {reportRecord.config.mode} · {reportRecord.config.jobRole} · {formatTimer(reportRecord.durationSeconds)}
             </p>
           </div>
@@ -417,8 +417,8 @@ export function InterviewLab() {
           </div>
         </div>
 
-        <p className="text-xs text-slate-500 dark:text-[#94A3B8] p-3 rounded-lg border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218]">
-          Evaluation is strictly transcript-based. CareerPilot AI does not infer emotions, honesty, personality, or hiring suitability from facial appearance, voice traits, or biometrics.
+        <p className="text-xs text-[#52637A] dark:text-[#CBD5E1] p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020]">
+          Evaluation is strictly transcript-based. Isma does not infer emotions, honesty, personality, or hiring suitability from facial appearance, voice traits, or biometrics.
         </p>
 
         <Surface className="p-6">
@@ -431,9 +431,9 @@ export function InterviewLab() {
                 { label: 'Clarity', val: rep.communicationClarity },
                 { label: 'Problem Solving', val: rep.problemSolving },
               ].map((m) => (
-                <div key={m.label} className="p-3 rounded-lg bg-slate-50 dark:bg-[#101218]">
+                <div key={m.label} className="p-3 rounded-lg bg-[#F8FBFF] dark:bg-[#0A1020]">
                   <div className="font-display text-2xl font-bold tabular-nums">{m.val}</div>
-                  <div className="text-xs text-slate-500 mt-0.5">{m.label}</div>
+                  <div className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-0.5">{m.label}</div>
                 </div>
               ))}
             </div>
@@ -443,7 +443,7 @@ export function InterviewLab() {
         <div className="grid md:grid-cols-2 gap-6">
           <Surface className="p-6">
             <h2 className="text-sm font-semibold mb-3">Strengths</h2>
-            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            <ul className="space-y-2 text-xs text-[#334155] dark:text-[#CBD5E1]">
               {rep.strengths.map((s, i) => (
                 <li key={i}>• {s}</li>
               ))}
@@ -451,7 +451,7 @@ export function InterviewLab() {
           </Surface>
           <Surface className="p-6">
             <h2 className="text-sm font-semibold mb-3">Areas to improve</h2>
-            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            <ul className="space-y-2 text-xs text-[#334155] dark:text-[#CBD5E1]">
               {rep.improvements.map((s, i) => (
                 <li key={i}>• {s}</li>
               ))}
@@ -461,23 +461,23 @@ export function InterviewLab() {
 
         <Surface className="p-6 space-y-2">
           <h2 className="text-sm font-semibold">STAR method analysis</h2>
-          <p className="text-xs text-slate-600 dark:text-[#94A3B8] leading-relaxed">{rep.starAnalysis}</p>
+          <p className="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">{rep.starAnalysis}</p>
         </Surface>
 
         <Surface className="p-6 space-y-4">
           <h2 className="text-sm font-semibold">Question-by-question feedback</h2>
-          <div className="divide-y divide-slate-200 dark:divide-[#252936]">
+          <div className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A]">
             {rep.questionFeedback.map((qf, idx) => (
               <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-1.5 text-xs">
                 <div className="flex items-start justify-between gap-4">
-                  <div className="font-medium text-sm text-slate-900 dark:text-white">
+                  <div className="font-medium text-sm text-[#0B1120] dark:text-white">
                     Q{idx + 1}. {qf.question}
                   </div>
                   <span className="font-mono-code font-semibold shrink-0">{qf.score}/100</span>
                 </div>
-                <p className="text-slate-600 dark:text-[#94A3B8]">{qf.feedback}</p>
-                <p className="text-slate-500 dark:text-slate-400">
-                  <strong className="text-slate-700 dark:text-slate-200">Suggested direction:</strong>{' '}
+                <p className="text-[#334155] dark:text-[#CBD5E1]">{qf.feedback}</p>
+                <p className="text-[#52637A] dark:text-[#7DD3FC]">
+                  <strong className="text-[#334155] dark:text-[#E2E8F0]">Suggested direction:</strong>{' '}
                   {qf.suggestedAnswer}
                 </p>
               </div>
@@ -487,10 +487,10 @@ export function InterviewLab() {
 
         <Surface className="p-6 space-y-3">
           <h2 className="text-sm font-semibold">Recommended study topics &amp; next plan</h2>
-          <p className="text-xs text-[#6366F1] dark:text-[#22D3EE]">
+          <p className="text-xs text-[#0284C7] dark:text-[#7DD3FC]">
             {rep.recommendedTopics.join(' · ')}
           </p>
-          <p className="text-xs text-slate-600 dark:text-[#94A3B8] leading-relaxed">{rep.nextPlan}</p>
+          <p className="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">{rep.nextPlan}</p>
         </Surface>
       </div>
     );
@@ -501,7 +501,7 @@ export function InterviewLab() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Interview Lab</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+        <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
           Practice adaptive mock interviews in English or Tamil with optional browser voice controls and transcript-only feedback.
         </p>
       </div>
@@ -613,12 +613,12 @@ export function InterviewLab() {
             />
           </div>
 
-          <label className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2.5 text-xs text-[#334155] dark:text-[#CBD5E1] cursor-pointer">
             <input
               type="checkbox"
               checked={config.realisticMode}
               onChange={(e) => setConfig({ ...config, realisticMode: e.target.checked })}
-              className="accent-[#6366F1]"
+              className="accent-[#0284C7]"
             />
             <span>Realistic interview mode (hides coaching hints during the session)</span>
           </label>
@@ -629,15 +629,15 @@ export function InterviewLab() {
         </Surface>
 
         <div className="lg:col-span-5 space-y-6">
-          <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-[#252936] aspect-[16/9]">
+          <div className="relative rounded-xl overflow-hidden border border-[#C8D6E8]/85 dark:border-[#1E2D4A] aspect-[16/9]">
             <img
               src="/src/assets/images/interview_room_backdrop_1798173819149.jpg"
               alt="Interview room preview"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08090D]/90 via-[#08090D]/30 to-transparent p-5 flex flex-col justify-end">
-              <div className="text-xs text-[#22D3EE]">Focused voice &amp; text room</div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#050811]/92 via-[#0A1020]/38 to-transparent p-5 flex flex-col justify-end">
+              <div className="text-xs text-[#0891B2] dark:text-[#7DD3FC]">Focused voice &amp; text room</div>
               <div className="text-sm font-medium text-white mt-0.5">
                 Adaptive follow-ups · Browser Speech APIs · Zero raw audio saved
               </div>
@@ -647,9 +647,9 @@ export function InterviewLab() {
           <Surface className="p-5">
             <h2 className="text-sm font-semibold mb-3">Past interview sessions</h2>
             {interviewHistory.length === 0 ? (
-              <p className="text-xs text-slate-500">Completed sessions and downloadable reports will appear here.</p>
+              <p className="text-xs text-[#52637A] dark:text-[#7DD3FC]">Completed sessions and downloadable reports will appear here.</p>
             ) : (
-              <div className="divide-y divide-slate-200 dark:divide-[#252936]">
+              <div className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A]">
                 {interviewHistory.map((sess) => (
                   <button
                     key={sess.id}
@@ -657,11 +657,11 @@ export function InterviewLab() {
                       setReportRecord(sess);
                       setPhase('report');
                     }}
-                    className="w-full py-2.5 flex items-center justify-between gap-3 text-left text-xs hover:text-[#6366F1] cursor-pointer"
+                    className="w-full py-2.5 flex items-center justify-between gap-3 text-left text-xs hover:text-[#0284C7] cursor-pointer"
                   >
                     <div className="min-w-0">
                       <div className="font-medium truncate">{sess.config.jobRole}</div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-[11px] text-[#52637A] dark:text-[#7DD3FC] truncate">
                         {sess.config.mode} · {formatRelativeTime(sess.createdAt)}
                       </div>
                     </div>

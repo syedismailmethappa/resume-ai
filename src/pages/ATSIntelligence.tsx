@@ -184,7 +184,7 @@ export function ATSIntelligence() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">ATS Intelligence</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             Combine transparent deterministic checks with AI recommendations. Scores are estimates—different employers use different systems.
           </p>
         </div>
@@ -201,7 +201,7 @@ export function ATSIntelligence() {
             <h2 className="text-sm font-semibold">Scoring weights (auto-normalized to 100%)</h2>
             <button
               onClick={() => setWeights(DEFAULT_ATS_WEIGHTS)}
-              className="text-xs text-[#6366F1] hover:underline cursor-pointer"
+              className="text-xs text-[#0284C7] dark:text-[#7DD3FC] hover:underline cursor-pointer"
             >
               Reset defaults
             </button>
@@ -228,7 +228,7 @@ export function ATSIntelligence() {
                   max={50}
                   value={weights[key]}
                   onChange={(e) => setWeights({ ...weights, [key]: Number(e.target.value) })}
-                  className="w-full accent-[#6366F1]"
+                  className="w-full accent-[#0284C7]"
                 />
               </div>
             ))}
@@ -239,7 +239,7 @@ export function ATSIntelligence() {
       {/* Input Grid */}
       <div className="grid lg:grid-cols-12 gap-6">
         <Surface className="lg:col-span-5 p-6 space-y-4">
-          <div className="grid grid-cols-3 p-1 rounded-lg bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-[#252936] text-xs font-medium">
+          <div className="grid grid-cols-3 p-1 rounded-lg bg-[#E2E8F2]/65 dark:bg-[#0A1020] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs font-medium">
             {[
               { id: 'saved', label: 'Saved Resume' },
               { id: 'upload', label: 'Upload File' },
@@ -250,8 +250,8 @@ export function ATSIntelligence() {
                 onClick={() => setInputMode(tab.id as 'saved' | 'paste' | 'upload')}
                 className={`py-1.5 rounded-md cursor-pointer ${
                   inputMode === tab.id
-                    ? 'bg-white dark:bg-[#252936] text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-500'
+                    ? 'bg-[#F8FBFF] dark:bg-[#162036] text-[#0B1120] dark:text-white shadow-sm'
+                    : 'text-[#52637A] dark:text-[#7DD3FC]'
                 }`}
               >
                 {tab.label}
@@ -278,8 +278,8 @@ export function ATSIntelligence() {
 
           {inputMode === 'upload' && (
             <div className="space-y-3">
-              <label className="flex flex-col items-center justify-center p-6 rounded-lg border border-dashed border-slate-300 dark:border-[#343A4D] bg-slate-50 dark:bg-[#101218] cursor-pointer hover:border-[#6366F1] transition-colors">
-                <Upload className="w-5 h-5 text-slate-400 mb-2" />
+              <label className="flex flex-col items-center justify-center p-6 rounded-lg border border-dashed border-[#94A3B8]/70 dark:border-[#283B60] bg-[#F8FBFF] dark:bg-[#0A1020] cursor-pointer hover:border-[#0284C7] transition-colors">
+                <Upload className="w-5 h-5 text-[#475569] dark:text-[#22D3EE] mb-2" />
                 <span className="text-xs font-medium">
                   {extracting ? 'Extracting text...' : uploadedName || 'Click to upload PDF, DOCX, or TXT (max 5 MB)'}
                 </span>
@@ -350,21 +350,21 @@ export function ATSIntelligence() {
           {!activeResult ? (
             <Surface className="p-12 text-center">
               <h2 className="text-base font-semibold">No analysis selected</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-[#52637A] dark:text-[#7DD3FC]">
                 Select a resume, paste a target job description, and run your first ATS check.
               </p>
             </Surface>
           ) : (
             <Surface className="p-6 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-[#252936]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                 <div className="flex items-center gap-5">
                   <ScoreRing score={activeResult.overallScore} size={104} strokeWidth={9} label="Estimated" />
                   <div>
                     <h2 className="text-lg font-semibold">{activeResult.jobTitle}</h2>
-                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
+                    <p className="text-xs text-[#52637A] dark:text-[#CBD5E1] mt-0.5">
                       {activeResult.sourceName} · {formatRelativeTime(activeResult.createdAt)}
                     </p>
-                    <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
+                    <p className="mt-2 text-xs text-[#334155] dark:text-[#CBD5E1] max-w-md leading-relaxed">
                       {activeResult.executiveSummary}
                     </p>
                   </div>
@@ -381,28 +381,28 @@ export function ATSIntelligence() {
                   <div key={cat.key} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium">
-                        {cat.label} <span className="text-slate-400">({cat.weight}%)</span>
+                        {cat.label} <span className="text-[#475569] dark:text-[#22D3EE]">({cat.weight}%)</span>
                       </span>
                       <span className="font-mono-code font-semibold">{cat.score}</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#252936] overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-[#E2E8F2] dark:bg-[#162036] overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#6366F1] to-[#22D3EE]"
+                        className="h-full bg-gradient-to-r from-[#06B6D4] to-[#6366F1]"
                         style={{ width: `${cat.score}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">{cat.details}</p>
+                    <p className="text-[11px] text-[#52637A] dark:text-[#CBD5E1]">{cat.details}</p>
                   </div>
                 ))}
               </div>
 
               {/* Keywords */}
-              <div className="grid sm:grid-cols-2 gap-5 pt-4 border-t border-slate-200 dark:border-[#252936]">
+              <div className="grid sm:grid-cols-2 gap-5 pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                 <div>
                   <h3 className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-2">
                     Matched keywords ({activeResult.matchedKeywords.length})
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
                     {activeResult.matchedKeywords.length > 0
                       ? activeResult.matchedKeywords.join(' · ')
                       : 'No keywords matched yet.'}
@@ -412,7 +412,7 @@ export function ATSIntelligence() {
                   <h3 className="text-xs font-semibold text-amber-600 dark:text-amber-400 mb-2">
                     Missing keywords ({activeResult.missingKeywords.length})
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
                     {activeResult.missingKeywords.length > 0
                       ? activeResult.missingKeywords.join(' · ')
                       : 'No critical keyword gaps detected.'}
@@ -421,10 +421,10 @@ export function ATSIntelligence() {
               </div>
 
               {/* Issues & Suggestions */}
-              <div className="grid sm:grid-cols-2 gap-5 pt-4 border-t border-slate-200 dark:border-[#252936]">
+              <div className="grid sm:grid-cols-2 gap-5 pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                 <div>
                   <h3 className="text-xs font-semibold mb-2">Critical issues</h3>
-                  <ul className="space-y-1.5 text-xs text-slate-600 dark:text-[#94A3B8]">
+                  <ul className="space-y-1.5 text-xs text-[#334155] dark:text-[#CBD5E1]">
                     {activeResult.criticalIssues.length > 0 ? (
                       activeResult.criticalIssues.map((i, idx) => <li key={idx}>• {i}</li>)
                     ) : (
@@ -434,7 +434,7 @@ export function ATSIntelligence() {
                 </div>
                 <div>
                   <h3 className="text-xs font-semibold mb-2">Improvement suggestions</h3>
-                  <ul className="space-y-1.5 text-xs text-slate-600 dark:text-[#94A3B8]">
+                  <ul className="space-y-1.5 text-xs text-[#334155] dark:text-[#CBD5E1]">
                     {activeResult.improvementSuggestions.map((i, idx) => (
                       <li key={idx}>• {i}</li>
                     ))}
@@ -444,14 +444,14 @@ export function ATSIntelligence() {
 
               {/* Job Requirement Comparison */}
               {activeResult.jobComparisons.length > 0 && (
-                <div className="pt-4 border-t border-slate-200 dark:border-[#252936]">
+                <div className="pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                   <h3 className="text-xs font-semibold mb-2">Job requirement comparison</h3>
-                  <div className="divide-y divide-slate-200 dark:divide-[#252936] text-xs">
+                  <div className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A] text-xs">
                     {activeResult.jobComparisons.map((row, idx) => (
                       <div key={idx} className="py-2 grid sm:grid-cols-12 gap-2">
                         <div className="sm:col-span-5 font-medium">{row.requirement}</div>
-                        <div className="sm:col-span-2 text-slate-500">{row.alignment}</div>
-                        <div className="sm:col-span-5 text-slate-500 dark:text-[#94A3B8]">{row.evidence}</div>
+                        <div className="sm:col-span-2 text-[#52637A] dark:text-[#7DD3FC]">{row.alignment}</div>
+                        <div className="sm:col-span-5 text-[#52637A] dark:text-[#CBD5E1]">{row.evidence}</div>
                       </div>
                     ))}
                   </div>
@@ -460,9 +460,9 @@ export function ATSIntelligence() {
 
               {/* Fix With AI Summary Proposal */}
               {activeResult.proposedRewrite && (
-                <div className="p-4 rounded-lg border border-[#6366F1]/40 bg-[#6366F1]/5 space-y-2">
+                <div className="p-4 rounded-lg border border-[#06B6D4]/40 bg-[#06B6D4]/6 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#6366F1] dark:text-[#22D3EE] inline-flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#0284C7] dark:text-[#7DD3FC] inline-flex items-center gap-1.5">
                       <Wand2 className="w-3.5 h-3.5" />
                       Fix With AI · Proposed Summary Rewrite
                     </span>
@@ -472,10 +472,10 @@ export function ATSIntelligence() {
                       </Button>
                     )}
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <p className="text-xs text-[#334155] dark:text-[#E2E8F0] leading-relaxed">
                     {activeResult.proposedRewrite}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#52637A] dark:text-[#7DD3FC]">
                     Never adds false skills or experience. Verify wording before applying.
                   </p>
                 </div>
@@ -487,18 +487,18 @@ export function ATSIntelligence() {
           {atsHistory.length > 0 && (
             <Surface className="p-5">
               <h3 className="text-sm font-semibold mb-3">Analysis history</h3>
-              <div className="divide-y divide-slate-200 dark:divide-[#252936]">
+              <div className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A]">
                 {atsHistory.map((rec) => (
                   <div
                     key={rec.id}
                     className={`py-2.5 flex items-center justify-between gap-3 text-xs cursor-pointer ${
-                      activeResult?.id === rec.id ? 'text-[#6366F1]' : ''
+                      activeResult?.id === rec.id ? 'text-[#0284C7] dark:text-[#7DD3FC]' : ''
                     }`}
                     onClick={() => setActiveResult(rec)}
                   >
                     <div className="min-w-0">
                       <div className="font-medium truncate">{rec.jobTitle}</div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-[11px] text-[#52637A] dark:text-[#7DD3FC] truncate">
                         {rec.sourceName} · {formatRelativeTime(rec.createdAt)}
                       </div>
                     </div>
@@ -510,7 +510,7 @@ export function ATSIntelligence() {
                           deleteATSRecord(rec.id);
                           if (activeResult?.id === rec.id) setActiveResult(null);
                         }}
-                        className="text-slate-400 hover:text-red-500 cursor-pointer"
+                        className="text-[#475569] dark:text-[#22D3EE] hover:text-red-500 cursor-pointer"
                         aria-label="Delete record"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

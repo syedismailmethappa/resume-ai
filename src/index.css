@@ -6,35 +6,35 @@
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --color-brand-indigo: #6366f1;
-  --color-brand-violet: #8b5cf6;
+  --color-brand-indigo: #0284c7;
+  --color-brand-violet: #6366f1;
   --color-brand-cyan: #22d3ee;
 }
 
 :root {
-  --bg-main: #f8fafc;
-  --bg-secondary: #f1f5f9;
-  --bg-card: #ffffff;
-  --border-subtle: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --accent-indigo: #6366f1;
-  --accent-violet: #8b5cf6;
-  --accent-cyan: #0891b2;
+  --bg-main: #eef3f9;
+  --bg-secondary: #e2e8f2;
+  --bg-card: #f8fbff;
+  --border-subtle: #c8d6e8;
+  --text-primary: #0b1120;
+  --text-secondary: #334155;
+  --text-muted: #52637a;
+  --accent-indigo: #0284c7;
+  --accent-violet: #4f46e5;
+  --accent-cyan: #06b6d4;
   color-scheme: light;
 }
 
 .dark {
-  --bg-main: #08090d;
-  --bg-secondary: #101218;
-  --bg-card: #151821;
-  --border-subtle: #252936;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent-indigo: #6366f1;
-  --accent-violet: #8b5cf6;
+  --bg-main: #050811;
+  --bg-secondary: #0a1020;
+  --bg-card: #0f172a;
+  --border-subtle: #1e2d4a;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-indigo: #38bdf8;
+  --accent-violet: #818cf8;
   --accent-cyan: #22d3ee;
   color-scheme: dark;
 }
@@ -51,9 +51,27 @@
 
   body {
     background-color: var(--bg-main);
+    background-image:
+      radial-gradient(960px circle at 12% -5%, rgba(6, 182, 212, 0.14), transparent 55%),
+      radial-gradient(840px circle at 88% 8%, rgba(99, 102, 241, 0.13), transparent 52%),
+      radial-gradient(700px circle at 50% 100%, rgba(59, 130, 246, 0.08), transparent 55%),
+      linear-gradient(rgba(14, 165, 233, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14, 165, 233, 0.045) 1px, transparent 1px);
+    background-size: auto, auto, auto, 48px 48px, 48px 48px;
+    background-attachment: fixed;
     color: var(--text-primary);
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(980px circle at 10% -4%, rgba(34, 211, 238, 0.16), transparent 55%),
+      radial-gradient(860px circle at 90% 6%, rgba(99, 102, 241, 0.16), transparent 54%),
+      radial-gradient(760px circle at 52% 96%, rgba(14, 165, 233, 0.10), transparent 58%),
+      linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: auto, auto, auto, 48px 48px, 48px 48px;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -75,28 +93,35 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle animated mesh backdrop for landing hero */
+/* Sleek futuristic aurora + precision grid backdrop for landing hero */
 @keyframes meshShift {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.45;
+    opacity: 0.72;
   }
   50% {
-    transform: translate3d(2%, -2%, 0) scale(1.04);
-    opacity: 0.6;
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 0.94;
   }
   100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.45;
+    opacity: 0.72;
   }
 }
 
 .hero-mesh {
   background:
-    radial-gradient(600px circle at 20% 15%, rgba(99, 102, 241, 0.16), transparent 65%),
-    radial-gradient(500px circle at 82% 20%, rgba(139, 92, 246, 0.14), transparent 60%),
-    radial-gradient(520px circle at 60% 80%, rgba(34, 211, 238, 0.09), transparent 60%);
-  animation: meshShift 16s ease-in-out infinite;
+    radial-gradient(660px circle at 16% 18%, rgba(6, 182, 212, 0.28), transparent 60%),
+    radial-gradient(560px circle at 84% 18%, rgba(99, 102, 241, 0.26), transparent 58%),
+    radial-gradient(540px circle at 56% 84%, rgba(56, 189, 248, 0.18), transparent 60%);
+  animation: meshShift 14s ease-in-out infinite;
+}
+
+.dark .hero-mesh {
+  background:
+    radial-gradient(680px circle at 16% 18%, rgba(34, 211, 238, 0.24), transparent 60%),
+    radial-gradient(580px circle at 84% 20%, rgba(99, 102, 241, 0.24), transparent 58%),
+    radial-gradient(560px circle at 55% 84%, rgba(14, 165, 233, 0.16), transparent 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -113,7 +138,7 @@
   }
 }
 
-/* Fine scrollbar */
+/* Fine futuristic scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -122,11 +147,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: rgba(14, 165, 233, 0.35);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(34, 211, 238, 0.65);
 }
 
 /* Print layout for resumes */

@@ -54,7 +54,7 @@ function FormattedMessage({ content }: { content: string }) {
           return (
             <pre
               key={idx}
-              className="p-3 rounded-lg bg-[#08090D] text-[#E2E8F0] border border-[#252936] text-xs font-mono-code overflow-x-auto"
+              className="p-3 rounded-lg bg-[#060B17] text-[#E2E8F0] border border-[#1E2D4A] text-xs font-mono-code overflow-x-auto"
             >
               <code>{inner}</code>
             </pre>
@@ -183,7 +183,7 @@ export function CareerCopilot() {
 
         <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
           {conversations.length === 0 ? (
-            <p className="text-xs text-slate-500 p-2">Start a chat to keep saved threads by coaching mode.</p>
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] p-2">Start a chat to keep saved threads by coaching mode.</p>
           ) : (
             conversations.map((conv) => (
               <div
@@ -191,8 +191,8 @@ export function CareerCopilot() {
                 onClick={() => setActiveConversation(conv.id)}
                 className={`p-2.5 rounded-lg cursor-pointer text-xs group transition-colors ${
                   activeConv?.id === conv.id
-                    ? 'bg-[#6366F1]/12 text-[#4F46E5] dark:text-[#A5B4FC]'
-                    : 'hover:bg-slate-100 dark:hover:bg-[#1C202C]'
+                    ? 'bg-[#06B6D4]/12 text-[#0369A1] dark:text-[#F1F5F9]'
+                    : 'hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036]'
                 }`}
               >
                 {renamingId === conv.id ? (
@@ -224,7 +224,7 @@ export function CareerCopilot() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium truncate">{conv.title}</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+                      <div className="text-[10px] text-[#475569] dark:text-[#22D3EE] mt-0.5 truncate">
                         {conv.mode} · {formatRelativeTime(conv.updatedAt)}
                       </div>
                     </div>
@@ -236,7 +236,7 @@ export function CareerCopilot() {
                           setRenameDraft(conv.title);
                         }}
                         aria-label="Rename chat"
-                        className="hover:text-[#6366F1] cursor-pointer p-0.5"
+                        className="hover:text-[#0284C7] cursor-pointer p-0.5"
                       >
                         <Pencil className="w-3 h-3" />
                       </button>
@@ -264,7 +264,7 @@ export function CareerCopilot() {
         <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight">Career Copilot</h1>
-            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
+            <p className="text-xs text-[#52637A] dark:text-[#CBD5E1]">
               6 specialized coaching modes with explicit resume, interview, and JD context attachment.
             </p>
           </div>
@@ -347,7 +347,7 @@ export function CareerCopilot() {
             <div className="h-full flex flex-col items-center justify-center text-center gap-5 py-8">
               <div>
                 <h2 className="text-base font-semibold">{activeMode}</h2>
-                <p className="text-xs text-slate-500 mt-1 max-w-md">
+                <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] mt-1 max-w-md">
                   Select a prompt below or attach a resume/interview report for grounded coaching.
                 </p>
               </div>
@@ -356,7 +356,7 @@ export function CareerCopilot() {
                   <button
                     key={q}
                     onClick={() => sendMessage(q)}
-                    className="p-3 rounded-lg border border-slate-200 dark:border-[#252936] bg-slate-50 dark:bg-[#101218] text-left text-xs text-slate-700 dark:text-slate-300 hover:border-[#6366F1] cursor-pointer transition-colors"
+                    className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020] text-left text-xs text-[#334155] dark:text-[#CBD5E1] hover:border-[#0284C7] cursor-pointer transition-colors"
                   >
                     {q}
                   </button>
@@ -372,8 +372,8 @@ export function CareerCopilot() {
                 <div
                   className={`max-w-[85%] px-4 py-3 rounded-xl space-y-2 ${
                     msg.role === 'user'
-                      ? 'bg-[#6366F1] text-white'
-                      : 'bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-[#252936] text-slate-900 dark:text-slate-100'
+                      ? 'bg-[#0284C7] text-white'
+                      : 'bg-[#E2E8F2]/65 dark:bg-[#0A1020] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-[#0B1120] dark:text-[#F1F5F9]'
                   }`}
                 >
                   <FormattedMessage content={msg.content} />
@@ -381,7 +381,7 @@ export function CareerCopilot() {
                     <div className="flex justify-end">
                       <button
                         onClick={() => copyMessage(msg.content)}
-                        className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] text-[#475569] dark:text-[#22D3EE] hover:text-[#F1F5F9] cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
                         Copy
@@ -392,7 +392,7 @@ export function CareerCopilot() {
               </div>
             ))
           )}
-          {loading && <div className="text-xs text-slate-400 px-1">Thinking...</div>}
+          {loading && <div className="text-xs text-[#475569] dark:text-[#22D3EE] px-1">Thinking...</div>}
           <div ref={endRef} />
         </Surface>
 

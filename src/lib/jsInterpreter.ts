@@ -61,6 +61,8 @@ const BREAK_TAG = Symbol('sandbox_break');
 const CONTINUE_TAG = Symbol('sandbox_continue');
 const TDZ_MARKER = Symbol('sandbox_tdz');
 const SANDBOX_FN_BRAND = Symbol('sandbox_fn');
+const CHAIN_SHORT_CIRCUIT = Symbol('sandbox_chain_short_circuit');
+const MAX_STRING_REPEAT_LEN = 100_000;
 
 interface ControlSignal {
   tag: typeof RETURN_TAG | typeof BREAK_TAG | typeof CONTINUE_TAG;
@@ -459,6 +461,7 @@ class Interpreter {
   private readonly deadlineMs: number;
   private steps = 0;
   private callDepth = 0;
+  private safeConsole: unknown = null;
   readonly logs: string[] = [];
   readonly globalScope: Scope;
 
@@ -537,6 +540,14 @@ class Interpreter {
         isArray: makeSafeFn('isArray', (x) => Array.isArray(x)),
         of: makeSafeFn('of', (...items) => [...items]),
         from: makeSafeFn('from', (iterable, mapFn) => {
+          if (iterable !== null && iterable !== undefined && typeof iterable === 'object') {
+            const maybeLen = (iterable as { length?: unknown }).length;
+            if (typeof maybeLen === 'number' && maybeLen > this.maxArrayLength) {
+              throw new RangeError(`Array length exceeds sandbox limit (${this.maxArrayLength})`);
+            }
+          } else if (typeof iterable === 'string' && iterable.length > this.maxArrayLength) {
+            throw new RangeError(`Array length exceeds sandbox limit (${this.maxArrayLength})`);
+          }
           const arr = Array.from(iterable as Iterable<unknown>);
           if (arr.length > this.maxArrayLength) {
             throw new RangeError(`Array length exceeds sandbox limit (${this.maxArrayLength})`);
@@ -672,6 +683,7 @@ class Interpreter {
       error: makeSafeFn('error', (...args) => this.pushLog('error', args)),
     });
 
+    this.safeConsole = safeConsole;
     scope.define('undefined', undefined, true);
     scope.define('NaN', Number.NaN, true);
     scope.define('Infinity', Number.POSITIVE_INFINITY, true);
@@ -1018,11 +1030,28 @@ class Interpreter {
       name: key,
       call: (_thisArg: unknown, args: unknown[]) => {
         if (Array.isArray(receiver)) {
-          if (key === 'push') {
+          if (key === 'push' || key === 'unshift') {
             if (receiver.length + args.length > this.maxArrayLength) {
               throw new RangeError(`Array length exceeds sandbox limit (${this.maxArrayLength})`);
             }
-            return receiver.push(...args);
+            return nativeFn.apply(receiver, args);
+          }
+          if (key === 'splice') {
+            const insertCount = Math.max(0, args.length - 2);
+            if (receiver.length + insertCount > this.maxArrayLength) {
+              throw new RangeError(`Array length exceeds sandbox limit (${this.maxArrayLength})`);
+            }
+            return nativeFn.apply(receiver, args);
+          }
+          if (key === 'concat') {
+            let projected = receiver.length;
+            for (const a of args) {
+              projected += Array.isArray(a) ? a.length : 1;
+              if (projected > this.maxArrayLength) {
+                throw new RangeError(`Array length exceeds sandbox limit (${this.maxArrayLength})`);
+              }
+            }
+            return nativeFn.apply(receiver, args);
           }
           if (
             key === 'map' ||
@@ -1051,11 +1080,19 @@ class Interpreter {
               (acc: unknown, v: unknown, i: number, arr: unknown[]) => cb(acc, v, i, arr)
             );
           }
-          if (key === 'sort') {
-            if (args[0] === undefined) return receiver.sort();
+          if (key === 'sort' || key === 'toSorted') {
+            if (args[0] === undefined) return nativeFn.call(receiver);
             const cmp = this.toNativeCallback(args[0]);
-            return receiver.sort((a, b) => Number(cmp(a, b)));
+            return nativeFn.call(receiver, (a: unknown, b: unknown) => Number(cmp(a, b)));
           }
+        }
+
+        if (typeof receiver === 'string' && key === 'repeat') {
+          const count = Number(args[0]);
+          if (Number.isFinite(count) && count > 0 && receiver.length * count > MAX_STRING_REPEAT_LEN) {
+            throw new RangeError(`Repeated string exceeds sandbox limit (${MAX_STRING_REPEAT_LEN} chars)`);
+          }
+          return nativeFn.apply(receiver, args);
         }
 
         if (typeof receiver === 'string' && (key === 'replace' || key === 'replaceAll')) {
@@ -1229,20 +1266,41 @@ class Interpreter {
       case 'ForStatement': {
         const loopScope = new Scope(scope, false);
         const init = node.init as EstreeNode | null;
+        const lexicalLoopVars: Array<{ name: string; isConst: boolean }> = [];
         if (init) {
           if (init.type === 'VariableDeclaration' && init.kind !== 'var') {
+            const isConst = init.kind === 'const';
             for (const decl of init.declarations as EstreeNode[]) {
               for (const n of this.extractPatternNames(decl.id as EstreeNode)) {
-                loopScope.define(n, TDZ_MARKER, init.kind === 'const');
+                loopScope.define(n, TDZ_MARKER, isConst);
+                lexicalLoopVars.push({ name: n, isConst });
               }
             }
           }
           this.evalNode(init, loopScope);
         }
+        const cloneIterScope = (): Scope => {
+          if (lexicalLoopVars.length === 0) return loopScope;
+          const iterScope = new Scope(loopScope, false);
+          for (const v of lexicalLoopVars) {
+            iterScope.define(v.name, loopScope.get(v.name), v.isConst);
+          }
+          return iterScope;
+        };
+        const syncBackIterScope = (iterScope: Scope): void => {
+          if (iterScope === loopScope) return;
+          for (const v of lexicalLoopVars) {
+            if (!v.isConst) {
+              loopScope.set(v.name, iterScope.get(v.name));
+            }
+          }
+        };
         while (true) {
           this.tick();
-          if (node.test && !this.evalNode(node.test as EstreeNode, loopScope)) break;
-          const res = this.evalNode(node.body as EstreeNode, loopScope);
+          const iterScope = cloneIterScope();
+          if (node.test && !this.evalNode(node.test as EstreeNode, iterScope)) break;
+          const res = this.evalNode(node.body as EstreeNode, iterScope);
+          syncBackIterScope(iterScope);
           if (isControlSignal(res)) {
             if (res.tag === RETURN_TAG) return res;
             if (res.tag === BREAK_TAG) break;
@@ -1463,12 +1521,15 @@ class Interpreter {
 
       case 'MemberExpression': {
         const { obj, key, optional } = this.getMemberTargetAndKey(node, scope);
-        if (optional && (obj === null || obj === undefined)) return undefined;
+        if (obj === CHAIN_SHORT_CIRCUIT) return CHAIN_SHORT_CIRCUIT;
+        if (optional && (obj === null || obj === undefined)) return CHAIN_SHORT_CIRCUIT;
         return this.readMember(obj, key);
       }
 
-      case 'ChainExpression':
-        return this.evalNode(node.expression as EstreeNode, scope);
+      case 'ChainExpression': {
+        const res = this.evalNode(node.expression as EstreeNode, scope);
+        return res === CHAIN_SHORT_CIRCUIT ? undefined : res;
+      }
 
       case 'CallExpression': {
         const calleeNode = node.callee as EstreeNode;
@@ -1478,14 +1539,18 @@ class Interpreter {
 
         if (calleeNode.type === 'MemberExpression') {
           const info = this.getMemberTargetAndKey(calleeNode, scope);
-          if (info.optional && (info.obj === null || info.obj === undefined)) return undefined;
+          if (info.obj === CHAIN_SHORT_CIRCUIT) return CHAIN_SHORT_CIRCUIT;
+          if (info.optional && (info.obj === null || info.obj === undefined)) {
+            return CHAIN_SHORT_CIRCUIT;
+          }
           thisArg = info.obj;
           callee = this.readMember(info.obj, info.key);
         } else {
           callee = this.evalNode(calleeNode, scope);
         }
 
-        if (optional && (callee === null || callee === undefined)) return undefined;
+        if (callee === CHAIN_SHORT_CIRCUIT) return CHAIN_SHORT_CIRCUIT;
+        if (optional && (callee === null || callee === undefined)) return CHAIN_SHORT_CIRCUIT;
         const args = this.evalCallArgs(node.arguments as EstreeNode[], scope);
 
         if (isSandboxConstructor(callee)) {
@@ -1548,8 +1613,16 @@ class Interpreter {
           const arg = node.argument as EstreeNode;
           if (arg.type === 'MemberExpression') {
             const { obj, key } = this.getMemberTargetAndKey(arg, scope);
+            if (
+              obj === SAFE_MATH ||
+              obj === SAFE_JSON ||
+              obj === this.safeConsole ||
+              isSandboxConstructor(obj)
+            ) {
+              throw new SandboxSecurityError(`Cannot delete built-in object property '${key}'.`);
+            }
             if (obj && typeof obj === 'object') {
-              delete (obj as Record<string, unknown>)[key];
+              return Reflect.deleteProperty(obj as object, key);
             }
             return true;
           }

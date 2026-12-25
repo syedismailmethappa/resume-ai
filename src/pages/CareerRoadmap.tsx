@@ -102,7 +102,7 @@ export function CareerRoadmap() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Career Roadmap</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             Stage-by-stage learning plan with custom tasks, adjustable deadlines, and weekly pacing. No fabricated course links.
           </p>
         </div>
@@ -160,9 +160,9 @@ export function CareerRoadmap() {
             {completed}/{roadmap.length} milestones ({pct}%) · Est. {Math.max(0, runningWeek - 1)} total weeks
           </span>
         </div>
-        <div className="h-2 rounded-full bg-slate-200 dark:bg-[#252936] overflow-hidden">
+        <div className="h-2 rounded-full bg-[#E2E8F2] dark:bg-[#162036] overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-[#6366F1] to-[#22D3EE] transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#06B6D4] to-[#6366F1] transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -177,19 +177,19 @@ export function CareerRoadmap() {
               onClick={() => setPhaseFilter(ph)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
                 phaseFilter === ph
-                  ? 'bg-[#6366F1] text-white'
-                  : 'bg-white dark:bg-[#151821] border border-slate-200 dark:border-[#252936] text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#0284C7] text-white'
+                  : 'bg-[#F8FBFF] dark:bg-[#0F172A] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-[#334155] dark:text-[#CBD5E1]'
               }`}
             >
               {ph}
             </button>
           ))}
         </div>
-        <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-[#151821] border border-slate-200 dark:border-[#252936] text-xs">
+        <div className="inline-flex p-1 rounded-lg bg-[#E2E8F2]/65 dark:bg-[#0F172A] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs">
           <button
             onClick={() => setViewMode('checklist')}
             className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${
-              viewMode === 'checklist' ? 'bg-white dark:bg-[#252936] font-medium shadow-sm' : 'text-slate-500'
+              viewMode === 'checklist' ? 'bg-[#F8FBFF] dark:bg-[#162036] font-medium shadow-sm' : 'text-[#52637A] dark:text-[#7DD3FC]'
             }`}
           >
             <ListChecks className="w-3.5 h-3.5" />
@@ -198,7 +198,7 @@ export function CareerRoadmap() {
           <button
             onClick={() => setViewMode('weekly')}
             className={`px-2.5 py-1 rounded inline-flex items-center gap-1 cursor-pointer ${
-              viewMode === 'weekly' ? 'bg-white dark:bg-[#252936] font-medium shadow-sm' : 'text-slate-500'
+              viewMode === 'weekly' ? 'bg-[#F8FBFF] dark:bg-[#162036] font-medium shadow-sm' : 'text-[#52637A] dark:text-[#7DD3FC]'
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5" />
@@ -262,7 +262,7 @@ export function CareerRoadmap() {
       {viewMode === 'checklist' ? (
         <div className="space-y-3">
           {visible.length === 0 ? (
-            <Surface className="p-10 text-center text-sm text-slate-500">
+            <Surface className="p-10 text-center text-sm text-[#52637A] dark:text-[#7DD3FC]">
               No milestones yet. Enter your target role and click “Generate Roadmap” or add a custom task.
             </Surface>
           ) : (
@@ -273,21 +273,21 @@ export function CareerRoadmap() {
                   aria-label={m.completed ? 'Mark incomplete' : 'Mark complete'}
                   className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                     m.completed
-                      ? 'bg-[#6366F1] border-[#6366F1] text-white'
-                      : 'border-slate-300 dark:border-[#343A4D]'
+                      ? 'bg-[#0284C7] border-[#0284C7] text-white'
+                      : 'border-[#94A3B8]/70 dark:border-[#283B60]'
                   }`}
                 >
                   {m.completed && <Check className="w-3.5 h-3.5" />}
                 </button>
                 <div className="flex-1 min-w-0 space-y-1">
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-[#52637A] dark:text-[#7DD3FC]">
                     Stage {idx + 1} · {m.phase} · {m.durationWeeks} week{m.durationWeeks === 1 ? '' : 's'}
                   </div>
                   <h3 className={`font-semibold text-base ${m.completed ? 'line-through opacity-60' : ''}`}>
                     {m.title}
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-[#94A3B8]">{m.description}</p>
-                  <p className="text-xs text-[#6366F1] dark:text-[#22D3EE] pt-1">
+                  <p className="text-sm text-[#334155] dark:text-[#CBD5E1]">{m.description}</p>
+                  <p className="text-xs text-[#0284C7] dark:text-[#7DD3FC] pt-1">
                     Deliverable: {m.deliverable}
                   </p>
                 </div>
@@ -302,7 +302,7 @@ export function CareerRoadmap() {
                   <button
                     onClick={() => deleteRoadmapMilestone(m.id)}
                     aria-label="Delete milestone"
-                    className="text-slate-400 hover:text-red-500 cursor-pointer p-1"
+                    className="text-[#475569] dark:text-[#22D3EE] hover:text-red-500 cursor-pointer p-1"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -317,21 +317,21 @@ export function CareerRoadmap() {
             <Surface key={m.id} className="p-5 flex flex-col justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono-code font-semibold text-[#6366F1] dark:text-[#22D3EE]">
+                  <span className="font-mono-code font-semibold text-[#0284C7] dark:text-[#7DD3FC]">
                     {m.weekRange}
                   </span>
-                  <span className="text-slate-500">{m.phase}</span>
+                  <span className="text-[#52637A] dark:text-[#7DD3FC]">{m.phase}</span>
                 </div>
                 <h3 className={`font-semibold text-sm ${m.completed ? 'line-through opacity-60' : ''}`}>
                   {m.title}
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-[#94A3B8] leading-relaxed">{m.deliverable}</p>
+                <p className="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">{m.deliverable}</p>
               </div>
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-[#252936] text-xs">
-                <span className="font-mono-code text-slate-400">{m.dueDate || 'No date set'}</span>
+              <div className="flex items-center justify-between pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs">
+                <span className="font-mono-code text-[#475569] dark:text-[#22D3EE]">{m.dueDate || 'No date set'}</span>
                 <button
                   onClick={() => toggleRoadmapMilestone(m.id)}
-                  className="text-[#6366F1] hover:underline font-medium cursor-pointer"
+                  className="text-[#0284C7] dark:text-[#7DD3FC] hover:underline font-medium cursor-pointer"
                 >
                   {m.completed ? 'Completed' : 'Mark done'}
                 </button>

@@ -206,22 +206,22 @@ export function CodingArena() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Coding Arena</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             {CODING_PROBLEMS.length} original challenges across 12 topics. Backend code execution is disabled for security.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <button
             onClick={() => selectProblem(dailyProblem.id)}
-            className="text-[#6366F1] dark:text-[#22D3EE] hover:underline cursor-pointer"
+            className="text-[#0284C7] dark:text-[#7DD3FC] hover:underline cursor-pointer"
           >
             Daily challenge: {dailyProblem.title}
           </button>
-          <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 tabular-nums">
+          <span className="inline-flex items-center gap-1 text-[#334155] dark:text-[#CBD5E1] tabular-nums">
             <Flame className="w-3.5 h-3.5 text-amber-500" />
             {practiceStreak} day streak
           </span>
-          <span className="text-slate-500 tabular-nums">
+          <span className="text-[#52637A] dark:text-[#7DD3FC] tabular-nums">
             Solved {solvedProblemIds.length}/{CODING_PROBLEMS.length}
           </span>
         </div>
@@ -278,30 +278,30 @@ export function CodingArena() {
                   onClick={() => selectProblem(p.id)}
                   className={`w-full px-3 py-2 rounded-lg flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
                     p.id === problemId
-                      ? 'bg-[#6366F1]/14 text-[#4F46E5] dark:text-[#A5B4FC] font-medium'
-                      : 'hover:bg-slate-100 dark:hover:bg-[#1C202C]'
+                      ? 'bg-[#06B6D4]/14 text-[#0369A1] dark:text-[#F1F5F9] font-medium'
+                      : 'hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     {solved && <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
                     <span className="truncate">{p.title}</span>
                   </span>
-                  <span className="flex items-center gap-2 text-slate-400 shrink-0">
-                    {bm && <Bookmark className="w-3 h-3 fill-[#6366F1] text-[#6366F1]" />}
+                  <span className="flex items-center gap-2 text-[#475569] dark:text-[#22D3EE] shrink-0">
+                    {bm && <Bookmark className="w-3 h-3 fill-[#06B6D4] text-[#0284C7] dark:text-[#7DD3FC]" />}
                     <span>{p.difficulty}</span>
                   </span>
                 </button>
               );
             })}
             {filtered.length === 0 && (
-              <div className="py-6 text-center text-xs text-slate-500">No challenges match these filters.</div>
+              <div className="py-6 text-center text-xs text-[#52637A] dark:text-[#7DD3FC]">No challenges match these filters.</div>
             )}
           </Surface>
 
           <Surface className="p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-xs text-[#6366F1] dark:text-[#22D3EE]">
+                <div className="text-xs text-[#0284C7] dark:text-[#7DD3FC]">
                   {problem.category} · {problem.difficulty}
                 </div>
                 <h2 className="text-lg font-semibold mt-0.5">{problem.title}</h2>
@@ -309,27 +309,27 @@ export function CodingArena() {
               <button
                 onClick={() => toggleProblemBookmark(problem.id)}
                 aria-label="Toggle bookmark"
-                className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-[#1C202C] cursor-pointer"
+                className="p-1.5 rounded-md hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036] cursor-pointer"
               >
-                <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-[#6366F1] text-[#6366F1]' : 'text-slate-400'}`} />
+                <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-[#06B6D4] text-[#0284C7] dark:text-[#7DD3FC]' : 'text-[#475569]'}`} />
               </button>
             </div>
 
-            <p className="text-sm text-slate-600 dark:text-[#94A3B8] leading-relaxed">{problem.description}</p>
+            <p className="text-sm text-[#334155] dark:text-[#CBD5E1] leading-relaxed">{problem.description}</p>
 
             <div className="space-y-2">
               {problem.examples.map((ex, i) => (
-                <div key={i} className="p-3 rounded-lg bg-slate-50 dark:bg-[#101218] font-mono-code text-xs space-y-1">
-                  <div><span className="text-slate-500">Input:</span> {ex.input}</div>
-                  <div><span className="text-slate-500">Output:</span> {ex.output}</div>
-                  {ex.explanation && <div className="font-sans text-[11px] text-slate-500">{ex.explanation}</div>}
+                <div key={i} className="p-3 rounded-lg bg-[#F8FBFF] dark:bg-[#0A1020] font-mono-code text-xs space-y-1">
+                  <div><span className="text-[#52637A] dark:text-[#7DD3FC]">Input:</span> {ex.input}</div>
+                  <div><span className="text-[#52637A] dark:text-[#7DD3FC]">Output:</span> {ex.output}</div>
+                  {ex.explanation && <div className="font-sans text-[11px] text-[#52637A] dark:text-[#7DD3FC]">{ex.explanation}</div>}
                 </div>
               ))}
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-[#252936] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span>Target Time: <strong className="font-mono-code text-slate-900 dark:text-white">{problem.timeComplexity}</strong></span>
-              <span>Space: <strong className="font-mono-code text-slate-900 dark:text-white">{problem.spaceComplexity}</strong></span>
+            <div className="pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] flex flex-wrap items-center justify-between gap-2 text-xs text-[#52637A] dark:text-[#7DD3FC]">
+              <span>Target Time: <strong className="font-mono-code text-[#0B1120] dark:text-white">{problem.timeComplexity}</strong></span>
+              <span>Space: <strong className="font-mono-code text-[#0B1120] dark:text-white">{problem.spaceComplexity}</strong></span>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -344,15 +344,15 @@ export function CodingArena() {
             </div>
 
             {explainText && (
-              <div className="p-3.5 rounded-lg border border-[#6366F1]/40 bg-[#6366F1]/5 text-xs space-y-1.5">
-                <div className="font-semibold text-[#6366F1] dark:text-[#22D3EE]">
+              <div className="p-3.5 rounded-lg border border-[#06B6D4]/40 bg-[#06B6D4]/6 text-xs space-y-1.5">
+                <div className="font-semibold text-[#0284C7] dark:text-[#7DD3FC]">
                   AI-generated {explainText.mode === 'hint' ? 'hint' : 'complexity explanation'}
                 </div>
-                <p className="text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+                <p className="text-[#334155] dark:text-[#E2E8F0] whitespace-pre-line leading-relaxed">
                   {explainText.explanation}
                 </p>
                 {(explainText.timeComplexity || explainText.spaceComplexity) && (
-                  <p className="font-mono-code text-[11px] text-slate-500 pt-1">
+                  <p className="font-mono-code text-[11px] text-[#52637A] dark:text-[#7DD3FC] pt-1">
                     Time: {explainText.timeComplexity || problem.timeComplexity} · Space: {explainText.spaceComplexity || problem.spaceComplexity}
                   </p>
                 )}
@@ -364,7 +364,7 @@ export function CodingArena() {
         {/* Right: Monaco Editor + clearly separated Execution vs AI Review */}
         <div className="lg:col-span-7 space-y-4">
           <Surface className="overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-slate-200 dark:border-[#252936] bg-slate-50 dark:bg-[#101218] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-2.5 border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Select
                   value={language}
@@ -378,7 +378,7 @@ export function CodingArena() {
                 </Select>
                 <button
                   onClick={() => setUseFallbackEditor((v) => !v)}
-                  className="text-[11px] text-slate-500 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#52637A] dark:text-[#7DD3FC] hover:underline cursor-pointer"
                 >
                   {useFallbackEditor ? 'Use Monaco' : 'Simple editor'}
                 </button>
@@ -408,10 +408,10 @@ export function CodingArena() {
                 onChange={(e) => setCode(e.target.value)}
                 spellCheck={false}
                 rows={16}
-                className="w-full p-4 bg-[#0B0D14] text-slate-100 font-mono-code text-xs leading-6 focus:outline-none"
+                className="w-full p-4 bg-[#060B17] text-[#F1F5F9] font-mono-code text-xs leading-6 focus:outline-none"
               />
             ) : (
-              <div className="h-[380px] bg-[#0B0D14]">
+              <div className="h-[380px] bg-[#060B17]">
                 <Suspense
                   fallback={
                     <textarea
@@ -419,7 +419,7 @@ export function CodingArena() {
                       onChange={(e) => setCode(e.target.value)}
                       spellCheck={false}
                       rows={16}
-                      className="w-full h-full p-4 bg-[#0B0D14] text-slate-100 font-mono-code text-xs leading-6 focus:outline-none"
+                      className="w-full h-full p-4 bg-[#060B17] text-[#F1F5F9] font-mono-code text-xs leading-6 focus:outline-none"
                     />
                   }
                 >
@@ -457,7 +457,7 @@ export function CodingArena() {
                 <h3 className="text-xs font-semibold">
                   Isolated Sandbox Execution Results (JavaScript)
                 </h3>
-                <span className="text-[11px] font-mono-code text-slate-500 tabular-nums">
+                <span className="text-[11px] font-mono-code text-[#52637A] dark:text-[#7DD3FC] tabular-nums">
                   {runResult.passedCount}/{runResult.totalCount} passed · {runResult.durationMs.toFixed(1)} ms
                 </span>
               </div>
@@ -477,7 +477,7 @@ export function CodingArena() {
                           Case {i + 1}: {t.passed ? 'Passed' : 'Failed'}
                           {t.errorType ? ` (${errorTypeLabel[t.errorType]})` : ''}
                         </span>
-                        <span className="font-mono-code font-normal text-[11px] text-slate-500 tabular-nums">
+                        <span className="font-mono-code font-normal text-[11px] text-[#52637A] dark:text-[#7DD3FC] tabular-nums">
                           {t.durationMs.toFixed(1)} ms
                         </span>
                       </div>
@@ -488,9 +488,9 @@ export function CodingArena() {
                 </div>
               )}
               {runResult.logs.length > 0 && (
-                <div className="pt-2 border-t border-slate-200 dark:border-[#252936] space-y-1">
-                  <div className="text-[11px] font-semibold text-slate-500">Console output</div>
-                  <pre className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#101218] font-mono-code text-[11px] text-slate-700 dark:text-slate-300 overflow-x-auto whitespace-pre-wrap">
+                <div className="pt-2 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-1">
+                  <div className="text-[11px] font-semibold text-[#52637A] dark:text-[#7DD3FC]">Console output</div>
+                  <pre className="p-2.5 rounded-lg bg-[#F8FBFF] dark:bg-[#0A1020] font-mono-code text-[11px] text-[#334155] dark:text-[#CBD5E1] overflow-x-auto whitespace-pre-wrap">
                     {runResult.logs.join('\n')}
                   </pre>
                 </div>
@@ -499,31 +499,31 @@ export function CodingArena() {
           )}
 
           {review && (
-            <Surface className="p-5 space-y-3 text-xs border-[#6366F1]/40">
+            <Surface className="p-5 space-y-3 text-xs border-[#06B6D4]/40">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">AI-Generated Code Review · {review.verdict}</h3>
-                <span className="font-mono-code text-slate-500">
+                <span className="font-mono-code text-[#52637A] dark:text-[#7DD3FC]">
                   Time {review.timeComplexity} · Space {review.spaceComplexity}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#52637A] dark:text-[#7DD3FC]">
                 Note: This is an AI-generated review, not an executed test result.
               </p>
-              <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-[#252936]">
+              <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                 <div>
                   <div className="font-semibold mb-1">Strengths</div>
-                  <ul className="space-y-1 text-slate-600 dark:text-[#94A3B8]">
+                  <ul className="space-y-1 text-[#334155] dark:text-[#CBD5E1]">
                     {review.strengths.map((s, i) => <li key={i}>• {s}</li>)}
                   </ul>
                 </div>
                 <div>
                   <div className="font-semibold mb-1">Issues &amp; edge cases</div>
-                  <ul className="space-y-1 text-slate-600 dark:text-[#94A3B8]">
+                  <ul className="space-y-1 text-[#334155] dark:text-[#CBD5E1]">
                     {review.issues.map((s, i) => <li key={i}>• {s}</li>)}
                   </ul>
                 </div>
               </div>
-              <p className="text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-[#252936]">
+              <p className="text-[#334155] dark:text-[#CBD5E1] pt-2 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                 <strong>Suggestion:</strong> {review.improvedHint}
               </p>
             </Surface>

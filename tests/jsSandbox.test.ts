@@ -304,4 +304,115 @@ describe('Coding Arena isolated JS interpreter', () => {
     assert.equal(headersContent.includes("script-src 'self'"), true);
     assert.equal(headersContent.includes('worker-src'), true);
   });
+
+  it('handles optional chaining short-circuits, per-iteration for-let closures, toSorted, and DoS/built-in guards', () => {
+    const chain = runJsInSandbox(
+      'function f(x) { return [x?.a.b(), x?.a?.b.c]; }',
+      'f',
+      [{ args: [null], expected: [undefined, undefined] }]
+    );
+    assert.equal(chain.ok, true, chain.error);
+    assert.equal(chain.passedCount, 1);
+
+    const closures = runJsInSandbox(
+      'function f() { const fns = []; for (let i = 0; i < 3; i++) { fns.push(() => i); } return fns.map(fn => fn()); }',
+      'f',
+      [{ args: [], expected: [0, 1, 2] }]
+    );
+    assert.equal(closures.ok, true, closures.error);
+    assert.equal(closures.passedCount, 1);
+
+    const constLoop = runJsInSandbox(
+      'function f() { for (const i = 0; i < 1; ) { i = 2; } return 0; }',
+      'f',
+      [{ args: [], expected: 0 }]
+    );
+    assert.equal(constLoop.ok, true);
+    assert.equal(constLoop.results[0].passed, false);
+    assert.equal(constLoop.results[0].errorType, 'runtime');
+    assert.match(constLoop.results[0].error || '', /constant variable/);
+
+    const arrayFromDos = runJsInSandbox(
+      'function f() { return Array.from({ length: 1000000000 }); }',
+      'f',
+      [{ args: [], expected: [] }]
+    );
+    assert.equal(arrayFromDos.ok, true);
+    assert.equal(arrayFromDos.results[0].passed, false);
+    assert.match(arrayFromDos.results[0].error || '', /limit/i);
+
+    const repeatDos = runJsInSandbox(
+      'function f() { return "a".repeat(10000000); }',
+      'f',
+      [{ args: [], expected: '' }]
+    );
+    assert.equal(repeatDos.ok, true);
+    assert.equal(repeatDos.results[0].passed, false);
+    assert.match(repeatDos.results[0].error || '', /limit/i);
+
+    const delBuiltin = runJsInSandbox(
+      'function f() { delete Math.max; return 1; }',
+      'f',
+      [{ args: [], expected: 1 }]
+    );
+    assert.equal(delBuiltin.ok, false);
+    assert.equal(delBuiltin.errorType, 'security');
+
+    const frozenDelete = runJsInSandbox(
+      'function f() { const o = Object.freeze({ a: 1 }); delete o.a; return o.a; }',
+      'f',
+      [{ args: [], expected: 1 }]
+    );
+    assert.equal(frozenDelete.ok, true, frozenDelete.error);
+    assert.equal(frozenDelete.passedCount, 1);
+
+    const toSorted = runJsInSandbox(
+      'function f(nums) { return typeof nums.toSorted === "function" ? nums.toSorted((a, b) => b - a) : [...nums].sort((a, b) => b - a); }',
+      'f',
+      [{ args: [[1, 3, 2]], expected: [3, 2, 1] }]
+    );
+    assert.equal(toSorted.ok, true, toSorted.error);
+    assert.equal(toSorted.passedCount, 1);
+  });
+
+  it('rejects malformed worker response items', async () => {
+    const origWorker = (globalThis as { Worker?: unknown }).Worker;
+    try {
+      class CorruptWorker {
+        onmessage: ((e: MessageEvent) => void) | null = null;
+        onerror: ((e: ErrorEvent) => void) | null = null;
+        postMessage(req: { requestId: string }) {
+          queueMicrotask(() => {
+            this.onmessage?.({
+              data: {
+                requestId: req.requestId,
+                result: {
+                  ok: true,
+                  durationMs: 1,
+                  passedCount: 1,
+                  totalCount: 1,
+                  results: [{ bad: 'shape' }],
+                  logs: [],
+                },
+              },
+            } as MessageEvent);
+          });
+        }
+        terminate() {}
+      }
+      (globalThis as { Worker?: unknown }).Worker = CorruptWorker;
+      const res = await runJsChallengeTests('function f() { return 1; }', 'f', [
+        { args: [], expected: 1 },
+      ]);
+      assert.equal(res.ok, false);
+      assert.equal(res.errorType, 'runtime');
+      assert.match(res.error || '', /invalid response/i);
+    } finally {
+      if (origWorker === undefined) {
+        delete (globalThis as { Worker?: unknown }).Worker;
+      } else {
+        (globalThis as { Worker?: unknown }).Worker = origWorker;
+      }
+    }
+  });
 });

@@ -101,25 +101,25 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-[#F8FAFC] dark:bg-[#08090D]">
+    <div className="min-h-screen grid lg:grid-cols-12 bg-[#EEF3F9] dark:bg-[#050811]">
       {/* Left Photography Column */}
-      <div className="hidden lg:block lg:col-span-6 relative overflow-hidden border-r border-slate-200 dark:border-[#252936]">
+      <div className="hidden lg:block lg:col-span-6 relative overflow-hidden border-r border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
         <img
           src="/src/assets/images/auth_career_studio_1798173819345.jpg"
           alt="Focused dark architectural workspace"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#08090D]/90 via-[#08090D]/30 to-[#08090D]/20 p-10 flex flex-col justify-between">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050811]/92 via-[#0A1020]/38 to-[#050811]/20 p-10 flex flex-col justify-between">
           <Link to="/" className="flex items-center gap-2.5 text-white w-fit">
             <BrandMark size={30} />
-            <span className="font-display font-bold text-lg tracking-tight">CareerPilot AI</span>
+            <span className="font-display font-bold text-lg tracking-tight">Isma</span>
           </Link>
           <div className="max-w-md text-white">
             <h2 className="font-display text-3xl font-bold leading-tight">
               Turn Your Potential Into Opportunity.
             </h2>
-            <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+            <p className="mt-3 text-sm text-[#7DD3FC] leading-relaxed">
               Structured resume drafting, transparent ATS scoring, adaptive mock interviews, and weekly career planning—kept calm and private.
             </p>
           </div>
@@ -131,7 +131,7 @@ export function AuthPage() {
         <div className="w-full max-w-md mx-auto">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white mb-8"
+            className="inline-flex items-center gap-1.5 text-xs text-[#52637A] dark:text-[#7DD3FC] hover:text-[#0B1120] dark:hover:text-white mb-8"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to home
@@ -139,17 +139,17 @@ export function AuthPage() {
 
           <div className="flex lg:hidden items-center gap-2.5 mb-6">
             <BrandMark size={26} />
-            <span className="font-display font-bold text-base">CareerPilot AI</span>
+            <span className="font-display font-bold text-base">Isma</span>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
             {mode === 'signup'
               ? 'Create your account'
               : mode === 'forgot'
               ? 'Reset your password'
               : 'Welcome back'}
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-2 text-sm text-[#334155] dark:text-[#CBD5E1]">
             {mode === 'signup'
               ? 'Start building resumes and practicing interviews for free.'
               : mode === 'forgot'
@@ -160,7 +160,7 @@ export function AuthPage() {
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-[#334155] dark:text-[#CBD5E1] mb-1.5">
                   Full name
                 </label>
                 <Input
@@ -173,7 +173,7 @@ export function AuthPage() {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-[#334155] dark:text-[#CBD5E1] mb-1.5">
                 Email address
               </label>
               <Input
@@ -188,14 +188,14 @@ export function AuthPage() {
             {mode !== 'forgot' && (
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-medium text-[#334155] dark:text-[#CBD5E1]">
                     Password
                   </label>
                   {mode === 'login' && (
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-xs text-[#6366F1] hover:underline cursor-pointer"
+                      className="text-xs text-[#0284C7] dark:text-[#7DD3FC] hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -217,7 +217,7 @@ export function AuthPage() {
               </div>
             )}
             {info && (
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-[#252936] bg-slate-100 dark:bg-[#151821] text-xs text-slate-700 dark:text-slate-300">
+              <div className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#E2E8F2]/65 dark:bg-[#0F172A] text-xs text-[#334155] dark:text-[#CBD5E1]">
                 {info}
               </div>
             )}
@@ -234,10 +234,10 @@ export function AuthPage() {
 
           {DEMO_MODE_ENABLED && (
             <>
-              <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
-                <div className="h-px flex-1 bg-slate-200 dark:bg-[#252936]" />
+              <div className="my-6 flex items-center gap-3 text-xs text-[#475569] dark:text-[#22D3EE]">
+                <div className="h-px flex-1 bg-[#E2E8F2] dark:bg-[#162036]" />
                 <span>or explore immediately</span>
-                <div className="h-px flex-1 bg-slate-200 dark:bg-[#252936]" />
+                <div className="h-px flex-1 bg-[#E2E8F2] dark:bg-[#162036]" />
               </div>
 
               <Button
@@ -252,32 +252,32 @@ export function AuthPage() {
             </>
           )}
 
-          <p className="mt-6 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
+          <p className="mt-6 text-center text-xs text-[#52637A] dark:text-[#CBD5E1]">
             {mode === 'signup' ? (
               <>
                 Already have an account?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="text-[#6366F1] font-medium hover:underline cursor-pointer"
+                  className="text-[#0284C7] dark:text-[#7DD3FC] font-medium hover:underline cursor-pointer"
                 >
                   Sign in
                 </button>
               </>
             ) : (
               <>
-                New to CareerPilot AI?{' '}
+                New to Isma?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
-                  className="text-[#6366F1] font-medium hover:underline cursor-pointer"
+                  className="text-[#0284C7] dark:text-[#7DD3FC] font-medium hover:underline cursor-pointer"
                 >
                   Create an account
                 </button>
               </>
             )}
           </p>
-          <p className="mt-4 text-center text-[11px] text-slate-400">
+          <p className="mt-4 text-center text-[11px] text-[#475569] dark:text-[#22D3EE]">
             Passwords are hashed with SHA-256 locally in this preview workspace. Never reuse sensitive credentials here.
           </p>
         </div>

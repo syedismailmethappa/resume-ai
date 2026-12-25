@@ -75,14 +75,14 @@ function SortableSectionRow({
       style={style}
       className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
         active
-          ? 'bg-[#6366F1]/14 text-[#4F46E5] dark:text-[#A5B4FC] font-medium'
-          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1C202C]'
+          ? 'bg-[#06B6D4]/14 text-[#0369A1] dark:text-[#F1F5F9] font-medium'
+          : 'text-[#334155] dark:text-[#CBD5E1] hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036]'
       }`}
     >
       <button
         {...attributes}
         {...listeners}
-        className="p-0.5 text-slate-400 hover:text-slate-600 cursor-grab active:cursor-grabbing"
+        className="p-0.5 text-[#475569] dark:text-[#22D3EE] hover:text-[#334155] cursor-grab active:cursor-grabbing"
         aria-label={`Reorder ${section.label}`}
       >
         <GripVertical className="w-3.5 h-3.5" />
@@ -95,7 +95,7 @@ function SortableSectionRow({
           e.stopPropagation();
           onToggleVisible();
         }}
-        className="p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+        className="p-0.5 text-[#475569] dark:text-[#22D3EE] hover:text-[#334155] dark:hover:text-white cursor-pointer"
         aria-label={section.visible ? 'Hide section' : 'Show section'}
       >
         {section.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 opacity-60" />}
@@ -159,7 +159,7 @@ export function ResumeStudio() {
     return (
       <div className="max-w-lg mx-auto px-6 py-24 text-center">
         <h1 className="font-display text-2xl font-bold">No resumes yet</h1>
-        <p className="mt-2 text-sm text-slate-500">Create your first resume to open the Resume Studio editor.</p>
+        <p className="mt-2 text-sm text-[#52637A] dark:text-[#7DD3FC]">Create your first resume to open the Resume Studio editor.</p>
         <Button className="mt-6" onClick={() => createResume('Primary Resume')}>
           <Plus className="w-4 h-4" />
           Create Resume
@@ -357,13 +357,13 @@ export function ResumeStudio() {
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)]">
       {/* Studio Toolbar */}
-      <div className="px-4 py-2.5 border-b border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218] flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="px-4 py-2.5 border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020] flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <select
             value={activeResume.id}
             onChange={(e) => setActiveResume(e.target.value)}
             aria-label="Select resume"
-            className="h-8 px-2.5 text-xs font-medium rounded-md border border-slate-200 dark:border-[#252936] bg-slate-50 dark:bg-[#151821] max-w-[210px] truncate"
+            className="h-8 px-2.5 text-xs font-medium rounded-md border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0F172A] max-w-[210px] truncate"
           >
             {resumes.map((r) => (
               <option key={r.id} value={r.id}>
@@ -391,7 +391,7 @@ export function ResumeStudio() {
               <Trash2 className="w-3.5 h-3.5" />
             </Button>
           )}
-          <span className="hidden xl:inline text-[11px] text-slate-400 pl-2">
+          <span className="hidden xl:inline text-[11px] text-[#475569] dark:text-[#22D3EE] pl-2">
             Auto-saved · {formatRelativeTime(activeResume.updatedAt)}
           </span>
         </div>
@@ -419,7 +419,7 @@ export function ResumeStudio() {
             </Button>
             {exportOpen && (
               <div
-                className="absolute right-0 mt-1.5 w-48 rounded-lg border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#151821] shadow-xl py-1 z-40 text-xs"
+                className="absolute right-0 mt-1.5 w-48 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0F172A] shadow-xl py-1 z-40 text-xs"
                 onMouseLeave={() => setExportOpen(false)}
               >
                 <button
@@ -428,7 +428,7 @@ export function ResumeStudio() {
                     setExportOpen(false);
                     toast('Exported selectable-text PDF', 'success');
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-[#1C202C] cursor-pointer"
+                  className="w-full px-3 py-2 text-left hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036] cursor-pointer"
                 >
                   PDF (Text-selectable)
                 </button>
@@ -438,7 +438,7 @@ export function ResumeStudio() {
                     setExportOpen(false);
                     toast('Exported DOCX document', 'success');
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-[#1C202C] cursor-pointer"
+                  className="w-full px-3 py-2 text-left hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036] cursor-pointer"
                 >
                   Word (.docx)
                 </button>
@@ -448,7 +448,7 @@ export function ResumeStudio() {
                     setExportOpen(false);
                     toast('Exported plain text file', 'success');
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-[#1C202C] cursor-pointer"
+                  className="w-full px-3 py-2 text-left hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036] cursor-pointer"
                 >
                   Plain Text (.txt)
                 </button>
@@ -457,7 +457,7 @@ export function ResumeStudio() {
                     setExportOpen(false);
                     window.print();
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-[#1C202C] cursor-pointer border-t border-slate-200 dark:border-[#252936]"
+                  className="w-full px-3 py-2 text-left hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036] cursor-pointer border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]"
                 >
                   Browser Print View
                 </button>
@@ -473,11 +473,11 @@ export function ResumeStudio() {
         {!fullPreview && (
           <>
             <aside
-              className="w-full lg:w-auto shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218] overflow-y-auto p-4 space-y-5 max-h-[45vh] lg:max-h-none"
+              className="w-full lg:w-auto shrink-0 border-b lg:border-b-0 lg:border-r border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020] overflow-y-auto p-4 space-y-5 max-h-[45vh] lg:max-h-none"
               style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? leftWidth : undefined }}
             >
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Resume title</label>
+                <label className="block text-[11px] font-medium text-[#52637A] dark:text-[#7DD3FC] mb-1">Resume title</label>
                 <Input
                   value={activeResume.title}
                   onChange={(e) => commitChange((r) => ({ ...r, title: e.target.value }))}
@@ -487,10 +487,10 @@ export function ResumeStudio() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-semibold text-slate-500">Sections (drag to reorder)</span>
+                  <span className="text-[11px] font-semibold text-[#52637A] dark:text-[#7DD3FC]">Sections (drag to reorder)</span>
                   <button
                     onClick={() => setNewSectionModal(true)}
-                    className="text-[11px] text-[#6366F1] hover:underline cursor-pointer"
+                    className="text-[11px] text-[#0284C7] dark:text-[#7DD3FC] hover:underline cursor-pointer"
                   >
                     + Custom
                   </button>
@@ -500,8 +500,8 @@ export function ResumeStudio() {
                   onClick={() => setSelectedSectionId('personal')}
                   className={`w-full text-left px-2.5 py-1.5 mb-1 rounded-lg text-xs cursor-pointer ${
                     selectedSectionId === 'personal'
-                      ? 'bg-[#6366F1]/14 text-[#4F46E5] dark:text-[#A5B4FC] font-medium'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1C202C]'
+                      ? 'bg-[#06B6D4]/14 text-[#0369A1] dark:text-[#F1F5F9] font-medium'
+                      : 'text-[#334155] dark:text-[#CBD5E1] hover:bg-[#E2E8F2]/65 dark:hover:bg-[#162036]'
                   }`}
                 >
                   Personal information
@@ -535,7 +535,7 @@ export function ResumeStudio() {
               </div>
 
               {/* Active Section Form */}
-              <div className="pt-4 border-t border-slate-200 dark:border-[#252936] space-y-3">
+              <div className="pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-3">
                 {selectedSectionId === 'personal' ? (
                   <>
                     <div className="text-xs font-semibold">Personal details</div>
@@ -552,7 +552,7 @@ export function ResumeStudio() {
                       ] as const
                     ).map(([key, label]) => (
                       <div key={key}>
-                        <label className="block text-[11px] text-slate-500 mb-1">{label}</label>
+                        <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">{label}</label>
                         <Input
                           value={activeResume.personal[key] || ''}
                           onChange={(e) =>
@@ -624,7 +624,7 @@ export function ResumeStudio() {
                           {activeSection.items.map((item) => (
                             <div
                               key={item.id}
-                              className="p-3 rounded-lg border border-slate-200 dark:border-[#252936] bg-slate-50 dark:bg-[#151821] space-y-2"
+                              className="p-3 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0F172A] space-y-2"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <Input
@@ -635,7 +635,7 @@ export function ResumeStudio() {
                                 />
                                 <button
                                   onClick={() => removeItem(activeSection.id, item.id)}
-                                  className="text-slate-400 hover:text-red-500 cursor-pointer"
+                                  className="text-[#475569] dark:text-[#22D3EE] hover:text-red-500 cursor-pointer"
                                   aria-label="Delete item"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -691,15 +691,15 @@ export function ResumeStudio() {
             </aside>
             <div
               onMouseDown={(e) => startResize('left', e)}
-              className="hidden lg:block w-1 cursor-col-resize hover:bg-[#6366F1]/60 transition-colors shrink-0"
+              className="hidden lg:block w-1 cursor-col-resize hover:bg-[#06B6D4]/60 transition-colors shrink-0"
               title="Resize editor panel"
             />
           </>
         )}
 
         {/* CENTER PANEL: Live Document Preview */}
-        <div className="flex-1 min-w-0 bg-slate-200/70 dark:bg-[#08090D] overflow-y-auto p-4 sm:p-8 flex flex-col items-center">
-          <div className="w-full max-w-[780px] mb-3 flex items-center justify-between text-xs text-slate-500 dark:text-[#94A3B8]">
+        <div className="flex-1 min-w-0 bg-[#E2E8F2]/85 dark:bg-[#050811] overflow-y-auto p-4 sm:p-8 flex flex-col items-center">
+          <div className="w-full max-w-[780px] mb-3 flex items-center justify-between text-xs text-[#52637A] dark:text-[#CBD5E1]">
             <span>
               {spec.name} · {spec.atsOptimized ? 'ATS-friendly single column' : 'Creative visual layout'}
             </span>
@@ -717,14 +717,14 @@ export function ResumeStudio() {
           <>
             <div
               onMouseDown={(e) => startResize('right', e)}
-              className="hidden lg:block w-1 cursor-col-resize hover:bg-[#6366F1]/60 transition-colors shrink-0"
+              className="hidden lg:block w-1 cursor-col-resize hover:bg-[#06B6D4]/60 transition-colors shrink-0"
               title="Resize inspector panel"
             />
             <aside
-              className="w-full lg:w-auto shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-[#252936] bg-white dark:bg-[#101218] flex flex-col max-h-[45vh] lg:max-h-none overflow-hidden"
+              className="w-full lg:w-auto shrink-0 border-t lg:border-t-0 lg:border-l border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020] flex flex-col max-h-[45vh] lg:max-h-none overflow-hidden"
               style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? rightWidth : undefined }}
             >
-              <div className="grid grid-cols-3 border-b border-slate-200 dark:border-[#252936] text-xs font-medium shrink-0">
+              <div className="grid grid-cols-3 border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs font-medium shrink-0">
                 {[
                   { id: 'ai', label: 'AI Edit', icon: Sparkles },
                   { id: 'design', label: 'Design', icon: Palette },
@@ -737,8 +737,8 @@ export function ResumeStudio() {
                       onClick={() => setRightTab(tab.id as 'ai' | 'design' | 'versions')}
                       className={`py-2.5 flex items-center justify-center gap-1.5 cursor-pointer border-b-2 transition-colors ${
                         rightTab === tab.id
-                          ? 'border-[#6366F1] text-[#6366F1] dark:text-[#A5B4FC]'
-                          : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                          ? 'border-[#0284C7] text-[#0284C7] dark:text-[#F1F5F9]'
+                          : 'border-transparent text-[#52637A] dark:text-[#7DD3FC] hover:text-[#0B1120] dark:hover:text-white'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -751,11 +751,11 @@ export function ResumeStudio() {
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {rightTab === 'ai' && (
                   <>
-                    <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] leading-relaxed">
+                    <p className="text-[11px] text-[#52637A] dark:text-[#CBD5E1] leading-relaxed">
                       Suggestions never invent experience, skills, or numbers. Review side-by-side before applying.
                     </p>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-500 mb-1">Action</label>
+                      <label className="block text-[11px] font-medium text-[#52637A] dark:text-[#7DD3FC] mb-1">Action</label>
                       <Select
                         value={aiAction}
                         onChange={(e) => setAiAction(e.target.value)}
@@ -769,7 +769,7 @@ export function ResumeStudio() {
                       </Select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                      <label className="block text-[11px] font-medium text-[#52637A] dark:text-[#7DD3FC] mb-1">
                         Text to refine (optional if editing active section)
                       </label>
                       <Textarea
@@ -786,7 +786,7 @@ export function ResumeStudio() {
                     </div>
                     {aiAction === 'tailor' && (
                       <div>
-                        <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                        <label className="block text-[11px] font-medium text-[#52637A] dark:text-[#7DD3FC] mb-1">
                           Target job description
                         </label>
                         <Textarea
@@ -808,21 +808,21 @@ export function ResumeStudio() {
                     </Button>
 
                     {aiResult && (
-                      <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-[#252936]">
-                        <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#151821] border border-slate-200 dark:border-[#252936] text-xs">
-                          <div className="text-[10px] font-semibold text-slate-500 mb-1">Original</div>
-                          <p className="text-slate-600 dark:text-slate-400 whitespace-pre-line">
+                      <div className="space-y-3 pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
+                        <div className="p-2.5 rounded-lg bg-[#F8FBFF] dark:bg-[#0F172A] border border-[#C8D6E8]/85 dark:border-[#1E2D4A] text-xs">
+                          <div className="text-[10px] font-semibold text-[#52637A] dark:text-[#7DD3FC] mb-1">Original</div>
+                          <p className="text-[#334155] dark:text-[#7DD3FC] whitespace-pre-line">
                             {aiResult.original || '(Generated from profile context)'}
                           </p>
                         </div>
-                        <div className="p-2.5 rounded-lg bg-[#6366F1]/5 border border-[#6366F1]/50 text-xs">
-                          <div className="text-[10px] font-semibold text-[#6366F1] dark:text-[#22D3EE] mb-1">
+                        <div className="p-2.5 rounded-lg bg-[#06B6D4]/6 border border-[#06B6D4]/50 text-xs">
+                          <div className="text-[10px] font-semibold text-[#0284C7] dark:text-[#7DD3FC] mb-1">
                             Suggested edit
                           </div>
-                          <p className="text-slate-900 dark:text-white whitespace-pre-line">
+                          <p className="text-[#0B1120] dark:text-white whitespace-pre-line">
                             {aiResult.suggestion}
                           </p>
-                          <p className="mt-2 text-[11px] text-slate-500">{aiResult.rationale}</p>
+                          <p className="mt-2 text-[11px] text-[#52637A] dark:text-[#7DD3FC]">{aiResult.rationale}</p>
                           {aiResult.caution && (
                             <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
                               {aiResult.caution}
@@ -855,8 +855,8 @@ export function ResumeStudio() {
                               onClick={() => setTplFilter(f)}
                               className={`px-2 py-0.5 rounded cursor-pointer ${
                                 tplFilter === f
-                                  ? 'bg-[#6366F1] text-white'
-                                  : 'bg-slate-100 dark:bg-[#1C202C] text-slate-500'
+                                  ? 'bg-[#0284C7] text-white'
+                                  : 'bg-[#E2E8F2]/65 dark:bg-[#162036] text-[#52637A] dark:text-[#7DD3FC]'
                               }`}
                             >
                               {f}
@@ -879,13 +879,13 @@ export function ResumeStudio() {
                               }
                               className={`text-left p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                                 selected
-                                  ? 'border-[#6366F1] bg-[#6366F1]/8'
-                                  : 'border-slate-200 dark:border-[#252936] hover:bg-slate-50 dark:hover:bg-[#151821]'
+                                  ? 'border-[#0284C7] bg-[#06B6D4]/10'
+                                  : 'border-[#C8D6E8]/85 dark:border-[#1E2D4A] hover:bg-[#F8FBFF] dark:hover:bg-[#0F172A]'
                               }`}
                             >
                               <div className="font-medium flex items-center justify-between gap-2">
                                 <span>{tpl.name}</span>
-                                <span className="text-[10px] text-slate-400">
+                                <span className="text-[10px] text-[#475569] dark:text-[#22D3EE]">
                                   {tpl.atsOptimized ? 'ATS' : 'Visual'}
                                 </span>
                               </div>
@@ -895,9 +895,9 @@ export function ResumeStudio() {
                       </div>
                     </div>
 
-                    <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-[#252936]">
+                    <div className="space-y-3 pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Accent color</label>
+                        <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Accent color</label>
                         <div className="flex flex-wrap gap-2">
                           {ACCENT_SWATCHES.map((color) => (
                             <button
@@ -914,7 +914,7 @@ export function ResumeStudio() {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Font family</label>
+                        <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Font family</label>
                         <Select
                           value={activeResume.style.fontFamily}
                           onChange={(e) => updateStyle({ fontFamily: e.target.value as ResumeStyleSettings['fontFamily'] })}
@@ -929,7 +929,7 @@ export function ResumeStudio() {
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[11px] text-slate-500 mb-1">Font size</label>
+                          <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Font size</label>
                           <Select
                             value={activeResume.style.fontSize}
                             onChange={(e) => updateStyle({ fontSize: e.target.value as ResumeStyleSettings['fontSize'] })}
@@ -941,7 +941,7 @@ export function ResumeStudio() {
                           </Select>
                         </div>
                         <div>
-                          <label className="block text-[11px] text-slate-500 mb-1">Spacing</label>
+                          <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Spacing</label>
                           <Select
                             value={activeResume.style.lineSpacing}
                             onChange={(e) => updateStyle({ lineSpacing: e.target.value as ResumeStyleSettings['lineSpacing'] })}
@@ -956,7 +956,7 @@ export function ResumeStudio() {
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[11px] text-slate-500 mb-1">Margins</label>
+                          <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Margins</label>
                           <Select
                             value={activeResume.style.margins}
                             onChange={(e) => updateStyle({ margins: e.target.value as ResumeStyleSettings['margins'] })}
@@ -968,7 +968,7 @@ export function ResumeStudio() {
                           </Select>
                         </div>
                         <div>
-                          <label className="block text-[11px] text-slate-500 mb-1">Page size</label>
+                          <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC] mb-1">Page size</label>
                           <Select
                             value={activeResume.style.pageSize}
                             onChange={(e) => updateStyle({ pageSize: e.target.value as ResumeStyleSettings['pageSize'] })}
@@ -986,7 +986,7 @@ export function ResumeStudio() {
                 {rightTab === 'versions' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <label className="block text-[11px] text-slate-500">Save named snapshot</label>
+                      <label className="block text-[11px] text-[#52637A] dark:text-[#7DD3FC]">Save named snapshot</label>
                       <Input
                         value={versionLabel}
                         onChange={(e) => setVersionLabel(e.target.value)}
@@ -1005,19 +1005,19 @@ export function ResumeStudio() {
                         Save Snapshot
                       </Button>
                     </div>
-                    <div className="space-y-2 pt-3 border-t border-slate-200 dark:border-[#252936]">
+                    <div className="space-y-2 pt-3 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
                       <div className="text-xs font-semibold">Saved history</div>
                       {activeResume.versions.length === 0 ? (
-                        <p className="text-xs text-slate-500">No snapshots saved yet.</p>
+                        <p className="text-xs text-[#52637A] dark:text-[#7DD3FC]">No snapshots saved yet.</p>
                       ) : (
                         activeResume.versions.map((ver) => (
                           <div
                             key={ver.id}
-                            className="p-2.5 rounded-lg border border-slate-200 dark:border-[#252936] bg-slate-50 dark:bg-[#151821] flex items-center justify-between gap-2 text-xs"
+                            className="p-2.5 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0F172A] flex items-center justify-between gap-2 text-xs"
                           >
                             <div className="min-w-0">
                               <div className="font-medium truncate">{ver.label}</div>
-                              <div className="text-[11px] text-slate-400">{formatRelativeTime(ver.createdAt)}</div>
+                              <div className="text-[11px] text-[#475569] dark:text-[#22D3EE]">{formatRelativeTime(ver.createdAt)}</div>
                             </div>
                             <Button
                               size="sm"

@@ -156,13 +156,13 @@ export function SkillAssessment() {
     const answeredCount = Object.keys(answers).length;
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#52637A] dark:text-[#7DD3FC]">
           <span>
             {activeTrack.name} · {activeDifficulty} · Question {index + 1} of {activeTrack.questions.length}
           </span>
           <div className="flex items-center gap-4">
             {timedMode && (
-              <span className={`inline-flex items-center gap-1.5 font-mono-code font-medium ${secondsLeft < 60 ? 'text-red-500' : 'text-slate-700 dark:text-slate-200'}`}>
+              <span className={`inline-flex items-center gap-1.5 font-mono-code font-medium ${secondsLeft < 60 ? 'text-red-500' : 'text-[#334155] dark:text-[#E2E8F0]'}`}>
                 <Clock className="w-3.5 h-3.5" />
                 {formatTimer(secondsLeft)}
               </span>
@@ -173,15 +173,15 @@ export function SkillAssessment() {
           </div>
         </div>
 
-        <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#252936] overflow-hidden">
+        <div className="h-1.5 rounded-full bg-[#E2E8F2] dark:bg-[#162036] overflow-hidden">
           <div
-            className="h-full bg-[#6366F1] transition-all duration-300"
+            className="h-full bg-[#0284C7] transition-all duration-300"
             style={{ width: `${Math.round(((index + 1) / activeTrack.questions.length) * 100)}%` }}
           />
         </div>
 
         <Surface className="p-6 space-y-5">
-          <div className="text-xs font-medium text-[#6366F1] dark:text-[#22D3EE]">{q.topic}</div>
+          <div className="text-xs font-medium text-[#0284C7] dark:text-[#7DD3FC]">{q.topic}</div>
           <h2 className="text-lg font-semibold leading-snug whitespace-pre-wrap">{q.prompt}</h2>
           <div className="space-y-2.5">
             {q.options.map((opt, i) => (
@@ -190,18 +190,18 @@ export function SkillAssessment() {
                 onClick={() => setAnswers((prev) => ({ ...prev, [index]: i }))}
                 className={`w-full text-left p-3.5 rounded-lg border text-sm cursor-pointer transition-colors ${
                   answers[index] === i
-                    ? 'border-[#6366F1] bg-[#6366F1]/10'
-                    : 'border-slate-200 dark:border-[#252936] hover:bg-slate-50 dark:hover:bg-[#1C202C]'
+                    ? 'border-[#0284C7] bg-[#06B6D4]/10'
+                    : 'border-[#C8D6E8]/85 dark:border-[#1E2D4A] hover:bg-[#F8FBFF] dark:hover:bg-[#162036]'
                 }`}
               >
-                <span className="font-mono-code text-xs text-slate-400 mr-2.5">
+                <span className="font-mono-code text-xs text-[#475569] dark:text-[#22D3EE] mr-2.5">
                   {String.fromCharCode(65 + i)}.
                 </span>
                 {opt}
               </button>
             ))}
           </div>
-          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-[#252936]">
+          <div className="flex items-center justify-between pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A]">
             <Button
               variant="outline"
               onClick={() => setIndex((i) => Math.max(0, i - 1))}
@@ -209,7 +209,7 @@ export function SkillAssessment() {
             >
               Previous
             </Button>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-[#52637A] dark:text-[#7DD3FC]">
               {answeredCount}/{activeTrack.questions.length} answered
             </span>
             {index < activeTrack.questions.length - 1 ? (
@@ -242,7 +242,7 @@ export function SkillAssessment() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl font-bold">{activeTrack.name} Results</h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-sm text-[#52637A] dark:text-[#7DD3FC] mt-0.5">
               {activeDifficulty} · Scored {score} of {activeTrack.questions.length} ({pct}%)
             </p>
           </div>
@@ -256,14 +256,14 @@ export function SkillAssessment() {
 
         <Surface className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold text-slate-500">Recommended focus areas</div>
+            <div className="text-xs font-semibold text-[#52637A] dark:text-[#7DD3FC]">Recommended focus areas</div>
             <p className="text-sm mt-1">
               {missedTopics.length > 0
                 ? `Review ${missedTopics.join(', ')} and add targeted practice to your Career Roadmap.`
                 : 'Strong performance across every question in this practice set.'}
             </p>
           </div>
-          <div className="font-display text-3xl font-bold tabular-nums text-[#6366F1] shrink-0">
+          <div className="font-display text-3xl font-bold tabular-nums text-[#0284C7] dark:text-[#7DD3FC] shrink-0">
             {pct}%
           </div>
         </Surface>
@@ -288,7 +288,7 @@ export function SkillAssessment() {
                 <p className="text-xs text-emerald-700 dark:text-emerald-400">
                   Correct answer: {q.options[q.correctIndex]}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-[#94A3B8] leading-relaxed">{q.explanation}</p>
+                <p className="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">{q.explanation}</p>
               </Surface>
             );
           })}
@@ -302,24 +302,24 @@ export function SkillAssessment() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Skill Assessment Center</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             Timed practice assessments across 11 core topics with explanations and skill gap tracking.
           </p>
         </div>
-        <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-[#94A3B8] cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs text-[#334155] dark:text-[#CBD5E1] cursor-pointer">
           <input
             type="checkbox"
             checked={timedMode}
             onChange={(e) => setTimedMode(e.target.checked)}
-            className="accent-[#6366F1]"
+            className="accent-[#0284C7]"
           />
           <span>Timed mode (90s / question)</span>
         </label>
       </div>
 
       {/* Disclaimer */}
-      <div className="flex items-start gap-2.5 p-3.5 rounded-lg border border-slate-200 dark:border-[#252936] bg-slate-50 dark:bg-[#101218] text-xs text-slate-600 dark:text-[#94A3B8]">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#6366F1]" />
+      <div className="flex items-start gap-2.5 p-3.5 rounded-lg border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0A1020] text-xs text-[#334155] dark:text-[#CBD5E1]">
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#0284C7] dark:text-[#7DD3FC]" />
         <span>
           These assessments are self-study benchmarks generated for interview and skill readiness. They are not accredited certifications or formal qualifications.
         </span>
@@ -328,7 +328,7 @@ export function SkillAssessment() {
       {/* Custom AI Assessment Generator */}
       <Surface className="p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#6366F1]" />
+          <Sparkles className="w-4 h-4 text-[#0284C7] dark:text-[#7DD3FC]" />
           <h2 className="text-base font-semibold">Generate custom practice assessment</h2>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -382,8 +382,8 @@ export function SkillAssessment() {
             <Surface key={track.id} className="p-6 flex flex-col justify-between gap-6">
               <div>
                 <h3 className="text-lg font-semibold">{track.name}</h3>
-                <p className="mt-2 text-sm text-slate-600 dark:text-[#94A3B8]">{track.description}</p>
-                <p className="mt-3 text-xs text-slate-500">{track.questions.length} structured questions</p>
+                <p className="mt-2 text-sm text-[#334155] dark:text-[#CBD5E1]">{track.description}</p>
+                <p className="mt-3 text-xs text-[#52637A] dark:text-[#7DD3FC]">{track.questions.length} structured questions</p>
               </div>
               <Button variant="outline" onClick={() => startTrack(track, 'Standard')} className="w-full justify-center">
                 Start Track
@@ -397,11 +397,11 @@ export function SkillAssessment() {
       <div className="grid lg:grid-cols-12 gap-6">
         <Surface className="lg:col-span-5 p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-[#6366F1]" />
+            <Target className="w-4 h-4 text-[#0284C7] dark:text-[#7DD3FC]" />
             <h2 className="text-base font-semibold">Skill gap report</h2>
           </div>
           {rankedGaps.length === 0 ? (
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC] leading-relaxed">
               Complete an assessment to surface topics that deserve additional study and revision.
             </p>
           ) : (
@@ -410,9 +410,9 @@ export function SkillAssessment() {
                 <div key={topic} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium">{topic}</span>
-                    <span className="font-mono-code text-slate-500">Missed in {count} attempt{count === 1 ? '' : 's'}</span>
+                    <span className="font-mono-code text-[#52637A] dark:text-[#7DD3FC]">Missed in {count} attempt{count === 1 ? '' : 's'}</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#252936] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[#E2E8F2] dark:bg-[#162036] overflow-hidden">
                     <div
                       className="h-full bg-amber-500"
                       style={{ width: `${Math.min(100, (count / Math.max(1, rankedGaps[0][1])) * 100)}%` }}
@@ -427,23 +427,23 @@ export function SkillAssessment() {
         <Surface className="lg:col-span-7 p-6 space-y-4">
           <h2 className="text-base font-semibold">Assessment history</h2>
           {skillAttempts.length === 0 ? (
-            <p className="text-xs text-slate-500">No completed attempts yet.</p>
+            <p className="text-xs text-[#52637A] dark:text-[#7DD3FC]">No completed attempts yet.</p>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-[#252936] text-xs">
+            <div className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A] text-xs">
               {skillAttempts.map((a) => (
                 <div key={a.id} className="py-3 flex items-center justify-between gap-4">
                   <div>
                     <div className="font-medium text-sm">
                       {a.track}
-                      {a.difficulty && <span className="ml-2 text-xs font-normal text-slate-500">({a.difficulty})</span>}
+                      {a.difficulty && <span className="ml-2 text-xs font-normal text-[#52637A] dark:text-[#7DD3FC]">({a.difficulty})</span>}
                     </div>
-                    <div className="text-slate-500 mt-0.5">
+                    <div className="text-[#52637A] dark:text-[#7DD3FC] mt-0.5">
                       {a.weakTopics.length > 0 ? `Review: ${a.weakTopics.join(', ')}` : 'All topics answered accurately'}
                     </div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="font-mono-code font-semibold text-sm">{a.score}/{a.total}</div>
-                    <div className="text-slate-400">{formatRelativeTime(a.createdAt)}</div>
+                    <div className="text-[#475569] dark:text-[#22D3EE]">{formatRelativeTime(a.createdAt)}</div>
                   </div>
                 </div>
               ))}

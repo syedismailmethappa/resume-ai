@@ -69,7 +69,7 @@ export function DashboardOverview() {
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
             Welcome back, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#334155] dark:text-[#CBD5E1]">
             {user?.profile.desiredRole
               ? `Working toward ${user.profile.desiredRole}`
               : 'Career Command Center · Calculated from your workspace records'}
@@ -92,12 +92,12 @@ export function DashboardOverview() {
             <ScoreRing score={readiness.total} size={108} strokeWidth={9} label="Index" />
             <div className="min-w-0">
               <h2 className="text-base font-semibold">Career readiness overview</h2>
-              <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed">
+              <p className="mt-1 text-xs text-[#52637A] dark:text-[#CBD5E1] leading-relaxed">
                 Composite indicator calculated strictly from your completed workspace records. Not a prediction of hiring success.
               </p>
               <button
                 onClick={() => setShowFormula((v) => !v)}
-                className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[#6366F1] hover:underline cursor-pointer"
+                className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[#0284C7] dark:text-[#7DD3FC] hover:underline cursor-pointer"
               >
                 {showFormula ? 'Hide formula' : 'How it is calculated'}
                 {showFormula ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -106,7 +106,7 @@ export function DashboardOverview() {
           </div>
 
           {showFormula && (
-            <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#252936] space-y-2 text-xs">
+            <div className="mt-5 pt-4 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] space-y-2 text-xs">
               {[
                 { label: 'Profile completion (15%)', val: readiness.profileScore },
                 { label: 'Resume section coverage (25%)', val: readiness.resumeScore },
@@ -114,9 +114,9 @@ export function DashboardOverview() {
                 { label: 'Latest interview practice score (20%)', val: readiness.interviewScore },
                 { label: 'Roadmap milestone progress (15%)', val: readiness.roadmapScore },
               ].map((row) => (
-                <div key={row.label} className="flex justify-between text-slate-600 dark:text-[#94A3B8]">
+                <div key={row.label} className="flex justify-between text-[#334155] dark:text-[#CBD5E1]">
                   <span>{row.label}</span>
-                  <span className="font-mono-code text-slate-900 dark:text-white">{row.val}%</span>
+                  <span className="font-mono-code text-[#0B1120] dark:text-white">{row.val}%</span>
                 </div>
               ))}
             </div>
@@ -125,39 +125,39 @@ export function DashboardOverview() {
 
         <div className="lg:col-span-7 grid grid-cols-2 gap-4">
           <Surface className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 dark:text-[#94A3B8]">Profile completion</span>
+            <span className="text-xs text-[#52637A] dark:text-[#CBD5E1]">Profile completion</span>
             <div className="mt-3 font-display text-3xl font-bold">
               <AnimatedCounter value={profileCompletion} suffix="%" />
             </div>
-            <span className="mt-2 text-xs text-slate-500">{resumes.length} saved resume{resumes.length === 1 ? '' : 's'}</span>
+            <span className="mt-2 text-xs text-[#52637A] dark:text-[#7DD3FC]">{resumes.length} saved resume{resumes.length === 1 ? '' : 's'}</span>
           </Surface>
 
           <Surface className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 dark:text-[#94A3B8]">Latest ATS estimate</span>
+            <span className="text-xs text-[#52637A] dark:text-[#CBD5E1]">Latest ATS estimate</span>
             <div className="mt-3 font-display text-3xl font-bold">
               {latestATS ? <AnimatedCounter value={latestATS.overallScore} suffix="/100" /> : '—'}
             </div>
-            <span className="mt-2 text-xs text-slate-500 truncate">
+            <span className="mt-2 text-xs text-[#52637A] dark:text-[#7DD3FC] truncate">
               {latestATS ? latestATS.jobTitle : 'No analysis run yet'}
             </span>
           </Surface>
 
           <Surface className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 dark:text-[#94A3B8]">Active applications</span>
+            <span className="text-xs text-[#52637A] dark:text-[#CBD5E1]">Active applications</span>
             <div className="mt-3 font-display text-3xl font-bold">
               <AnimatedCounter value={activeApps.length} />
             </div>
-            <span className="mt-2 text-xs text-slate-500">
+            <span className="mt-2 text-xs text-[#52637A] dark:text-[#7DD3FC]">
               {applications.filter((a) => a.stage === 'Interview').length} in interview stage
             </span>
           </Surface>
 
           <Surface className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 dark:text-[#94A3B8]">Roadmap progress</span>
+            <span className="text-xs text-[#52637A] dark:text-[#CBD5E1]">Roadmap progress</span>
             <div className="mt-3 font-display text-3xl font-bold">
               {roadmap.length > 0 ? `${completedMilestones}/${roadmap.length}` : '0/0'}
             </div>
-            <span className="mt-2 text-xs text-slate-500">
+            <span className="mt-2 text-xs text-[#52637A] dark:text-[#7DD3FC]">
               {interviewHistory.length} interview session{interviewHistory.length === 1 ? '' : 's'} logged
             </span>
           </Surface>
@@ -171,11 +171,11 @@ export function DashboardOverview() {
           <Surface className="p-6">
             <h2 className="text-base font-semibold mb-4">Recommended next actions</h2>
             {recommendations.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#52637A] dark:text-[#7DD3FC]">
                 Your workspace basics are complete. Keep practicing mock interviews or reviewing active applications.
               </p>
             ) : (
-              <div className="divide-y divide-slate-200 dark:divide-[#252936]">
+              <div className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A]">
                 {recommendations.map((rec) => (
                   <Link
                     key={rec.title}
@@ -183,12 +183,12 @@ export function DashboardOverview() {
                     className="flex items-center justify-between gap-4 py-3.5 group"
                   >
                     <div>
-                      <div className="text-sm font-medium group-hover:text-[#6366F1] transition-colors">
+                      <div className="text-sm font-medium group-hover:text-[#0284C7] transition-colors">
                         {rec.title}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">{rec.detail}</div>
+                      <div className="text-xs text-[#52637A] dark:text-[#CBD5E1] mt-0.5">{rec.detail}</div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#6366F1] shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[#475569] dark:text-[#22D3EE] group-hover:text-[#0284C7] shrink-0" />
                   </Link>
                 ))}
               </div>
@@ -199,25 +199,25 @@ export function DashboardOverview() {
           <Surface className="p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold">Recent ATS analyses</h2>
-              <Link to="/app/ats" className="text-xs text-[#6366F1] hover:underline">
+              <Link to="/app/ats" className="text-xs text-[#0284C7] dark:text-[#7DD3FC] hover:underline">
                 View all
               </Link>
             </div>
             {atsHistory.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#52637A] dark:text-[#7DD3FC]">
                 No ATS analyses yet. Upload a PDF/DOCX or select a saved resume to generate your first audit.
               </p>
             ) : (
-              <div className="divide-y divide-slate-200 dark:divide-[#252936]">
+              <div className="divide-y divide-[#C8D6E8]/75 dark:divide-[#1E2D4A]">
                 {atsHistory.slice(0, 4).map((item) => (
                   <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                     <div className="min-w-0">
                       <div className="font-medium truncate">{item.jobTitle}</div>
-                      <div className="text-xs text-slate-500 truncate">{item.sourceName}</div>
+                      <div className="text-xs text-[#52637A] dark:text-[#7DD3FC] truncate">{item.sourceName}</div>
                     </div>
                     <div className="text-right shrink-0">
                       <div className="font-mono-code font-semibold">{item.overallScore}/100</div>
-                      <div className="text-[11px] text-slate-400">{formatRelativeTime(item.createdAt)}</div>
+                      <div className="text-[11px] text-[#475569] dark:text-[#22D3EE]">{formatRelativeTime(item.createdAt)}</div>
                     </div>
                   </div>
                 ))}
@@ -231,24 +231,24 @@ export function DashboardOverview() {
           <Surface className="p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold">Upcoming interviews</h2>
-              <Link to="/app/pipeline" className="text-xs text-[#6366F1] hover:underline">
+              <Link to="/app/pipeline" className="text-xs text-[#0284C7] dark:text-[#7DD3FC] hover:underline">
                 Pipeline
               </Link>
             </div>
             {upcomingInterviews.length === 0 ? (
-              <p className="text-sm text-slate-500">No interview dates scheduled yet.</p>
+              <p className="text-sm text-[#52637A] dark:text-[#7DD3FC]">No interview dates scheduled yet.</p>
             ) : (
               <div className="space-y-3">
                 {upcomingInterviews.slice(0, 4).map((app) => (
                   <div
                     key={app.id}
-                    className="p-3 rounded-lg bg-slate-50 dark:bg-[#101218] border border-slate-200/70 dark:border-[#252936] flex items-center justify-between gap-3"
+                    className="p-3 rounded-lg bg-[#F8FBFF] dark:bg-[#0A1020] border border-[#C8D6E8]/75 dark:border-[#1E2D4A] flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <div className="text-sm font-medium truncate">{app.company}</div>
-                      <div className="text-xs text-slate-500 truncate">{app.role}</div>
+                      <div className="text-xs text-[#52637A] dark:text-[#7DD3FC] truncate">{app.role}</div>
                     </div>
-                    <span className="font-mono-code text-xs text-[#6366F1] shrink-0">
+                    <span className="font-mono-code text-xs text-[#0284C7] dark:text-[#7DD3FC] shrink-0">
                       {app.interviewDate}
                     </span>
                   </div>
@@ -261,16 +261,16 @@ export function DashboardOverview() {
           <Surface className="p-6">
             <h2 className="text-base font-semibold mb-4">Recent activity</h2>
             {activity.length === 0 ? (
-              <p className="text-sm text-slate-500">Your recent actions will appear here.</p>
+              <p className="text-sm text-[#52637A] dark:text-[#7DD3FC]">Your recent actions will appear here.</p>
             ) : (
               <div className="space-y-3">
                 {activity.slice(0, 6).map((act) => (
                   <div key={act.id} className="text-xs flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-slate-800 dark:text-slate-200">{act.action}</span>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{act.category}</div>
+                      <span className="text-[#0B1120] dark:text-[#E2E8F0]">{act.action}</span>
+                      <div className="text-[11px] text-[#475569] dark:text-[#22D3EE] mt-0.5">{act.category}</div>
                     </div>
-                    <span className="text-[11px] text-slate-400 whitespace-nowrap shrink-0">
+                    <span className="text-[11px] text-[#475569] dark:text-[#22D3EE] whitespace-nowrap shrink-0">
                       {formatRelativeTime(act.createdAt)}
                     </span>
                   </div>

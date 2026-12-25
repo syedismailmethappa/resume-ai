@@ -63,15 +63,15 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#08090D] text-[#0F172A] dark:text-[#F8FAFC] flex flex-col">
-      <header className="h-16 border-b border-slate-200 dark:border-[#252936] px-6 flex items-center justify-between">
+    <div className="min-h-screen bg-[#EEF3F9] dark:bg-[#050811] text-[#0B1120] dark:text-[#F1F5F9] flex flex-col">
+      <header className="h-16 border-b border-[#C8D6E8]/85 dark:border-[#1E2D4A] px-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <BrandMark size={26} />
-          <span className="font-display font-bold text-sm">CareerPilot AI</span>
+          <span className="font-display font-bold text-sm">Isma</span>
         </div>
         <button
           onClick={finish}
-          className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+          className="text-xs font-medium text-[#52637A] dark:text-[#7DD3FC] hover:text-[#0B1120] dark:hover:text-white cursor-pointer"
         >
           Skip remaining &amp; open dashboard
         </button>
@@ -81,25 +81,25 @@ export function OnboardingPage() {
         <div className="w-full max-w-xl">
           {/* Progress */}
           <div className="mb-8">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#94A3B8] mb-2">
+            <div className="flex items-center justify-between text-xs text-[#52637A] dark:text-[#CBD5E1] mb-2">
               <span>
                 Step {step + 1} of {STEPS.length} · {STEPS[step]}
               </span>
               <span className="tabular-nums">{Math.round(((step + 1) / STEPS.length) * 100)}%</span>
             </div>
-            <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#1E2230] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-[#E2E8F2] dark:bg-[#162036] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#6366F1] to-[#22D3EE] transition-all duration-300"
+                className="h-full bg-gradient-to-r from-[#06B6D4] to-[#6366F1] transition-all duration-300"
                 style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-[#252936] bg-white dark:bg-[#151821] p-7">
+          <div className="rounded-xl border border-[#C8D6E8]/85 dark:border-[#1E2D4A] bg-[#F8FBFF] dark:bg-[#0F172A] p-7">
             {step === 0 && (
               <div className="space-y-4">
                 <h1 className="font-display text-2xl font-bold tracking-tight">Tell us who you are</h1>
-                <p className="text-sm text-slate-500 dark:text-[#94A3B8]">
+                <p className="text-sm text-[#52637A] dark:text-[#CBD5E1]">
                   This personalizes your starter resume and Command Center greeting.
                 </p>
                 <div>
@@ -124,7 +124,7 @@ export function OnboardingPage() {
             {step === 1 && (
               <div className="space-y-4">
                 <h1 className="font-display text-2xl font-bold tracking-tight">Education &amp; experience</h1>
-                <p className="text-sm text-slate-500 dark:text-[#94A3B8]">
+                <p className="text-sm text-[#52637A] dark:text-[#CBD5E1]">
                   Used to tailor interview difficulty and ATS recommendations.
                 </p>
                 <div>
@@ -184,7 +184,7 @@ export function OnboardingPage() {
             {step === 3 && (
               <div className="space-y-4">
                 <h1 className="font-display text-2xl font-bold tracking-tight">Your skills profile</h1>
-                <p className="text-sm text-slate-500 dark:text-[#94A3B8]">
+                <p className="text-sm text-[#52637A] dark:text-[#CBD5E1]">
                   Separate skills with commas. You can update these anytime in Settings.
                 </p>
                 <div>
@@ -247,7 +247,7 @@ export function OnboardingPage() {
             {step === 5 && (
               <div className="space-y-5">
                 <h1 className="font-display text-2xl font-bold tracking-tight">Interview confidence</h1>
-                <p className="text-sm text-slate-500 dark:text-[#94A3B8]">
+                <p className="text-sm text-[#52637A] dark:text-[#CBD5E1]">
                   Self-assess how comfortable you feel right now in live interviews (1 = just starting, 5 = very confident).
                 </p>
                 <div className="grid grid-cols-5 gap-2">
@@ -258,21 +258,21 @@ export function OnboardingPage() {
                       onClick={() => setForm({ ...form, interviewConfidence: n })}
                       className={`h-14 rounded-lg border font-display text-lg font-bold cursor-pointer transition-colors ${
                         form.interviewConfidence === n
-                          ? 'bg-[#6366F1] border-[#6366F1] text-white'
-                          : 'border-slate-200 dark:border-[#252936] hover:bg-slate-50 dark:hover:bg-[#1C202C]'
+                          ? 'bg-[#0284C7] border-[#0284C7] text-white'
+                          : 'border-[#C8D6E8]/85 dark:border-[#1E2D4A] hover:bg-[#F8FBFF] dark:hover:bg-[#162036]'
                       }`}
                     >
                       {n}
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#52637A] dark:text-[#7DD3FC]">
                   Selected: {form.interviewConfidence}/5. We’ll generate your personalized Command Center next.
                 </p>
               </div>
             )}
 
-            <div className="mt-8 pt-5 border-t border-slate-200 dark:border-[#252936] flex items-center justify-between">
+            <div className="mt-8 pt-5 border-t border-[#C8D6E8]/85 dark:border-[#1E2D4A] flex items-center justify-between">
               <Button
                 variant="ghost"
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
