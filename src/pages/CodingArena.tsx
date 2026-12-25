@@ -1,5 +1,5 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
-import { Bookmark, Check, Flame, Lightbulb, Play, Sparkles, BookOpen } from 'lucide-react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Bookmark, Check, Flame, Lightbulb, Play, Sparkles, BookOpen, Square } from 'lucide-react';
 import { Button, Input, Select, Surface, useToast } from '@/src/components/ui';
 import {
   CODING_CATEGORIES,
@@ -8,6 +8,11 @@ import {
 } from '@/src/data/codingChallenges';
 import { useAppStore } from '@/src/store/useAppStore';
 import { api, getApiErrorMessage } from '@/src/lib/api';
+import {
+  runJsChallengeTests,
+  type SandboxErrorType,
+  type SandboxRunResult,
+} from '@/src/lib/jsSandboxRunner';
 
 const MonacoEditor = lazy(() => import('@monaco-editor/react'));
 
@@ -48,13 +53,27 @@ export function CodingArena() {
   const [language, setLanguage] = useState<CodingLang>(problem.defaultLang);
   const [code, setCode] = useState(problem.starterCode[problem.defaultLang]);
 
-  const [testOutput, setTestOutput] = useState<Array<{ passed: boolean; input: string; expected: string; actual: string }> | null>(null);
-  const [runError, setRunError] = useState('');
+  const [runResult, setRunResult] = useState<SandboxRunResult | null>(null);
+  const [runError, setRunError] = useState<{ type?: SandboxErrorType; message: string } | null>(null);
+  const [runningTests, setRunningTests] = useState(false);
+  const runAbortRef = useRef<AbortController | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [review, setReview] = useState<CodeReviewResult | null>(null);
   const [explainText, setExplainText] = useState<{ mode: 'hint' | 'explanation'; explanation: string; timeComplexity?: string; spaceComplexity?: string } | null>(null);
   const [explainLoading, setExplainLoading] = useState(false);
   const [useFallbackEditor, setUseFallbackEditor] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      runAbortRef.current?.abort();
+    };
+  }, []);
+
+  const cancelRunningTests = () => {
+    runAbortRef.current?.abort();
+    runAbortRef.current = null;
+    setRunningTests(false);
+  };
 
   const filtered = CODING_PROBLEMS.filter((p) => {
     if (categoryFilter !== 'All' && p.category !== categoryFilter) return false;
@@ -65,56 +84,82 @@ export function CodingArena() {
   });
 
   const selectProblem = (id: string) => {
+    cancelRunningTests();
     const p = CODING_PROBLEMS.find((x) => x.id === id) || CODING_PROBLEMS[0];
     setProblemId(id);
     setLanguage(p.defaultLang);
     setCode(p.starterCode[p.defaultLang]);
-    setTestOutput(null);
-    setRunError('');
+    setRunResult(null);
+    setRunError(null);
     setReview(null);
     setExplainText(null);
   };
 
   const changeLanguage = (next: CodingLang) => {
+    cancelRunningTests();
     setLanguage(next);
     setCode(problem.starterCode[next]);
-    setTestOutput(null);
-    setRunError('');
+    setRunResult(null);
+    setRunError(null);
   };
 
-  const runTests = () => {
-    setRunError('');
-    setTestOutput(null);
+  const errorTypeLabel: Record<SandboxErrorType, string> = {
+    syntax: 'Syntax Error',
+    runtime: 'Runtime Error',
+    timeout: 'Execution Timeout',
+    security: 'Blocked Action',
+    missing_function: 'Missing Function',
+  };
+
+  const runTests = async () => {
+    cancelRunningTests();
+    setRunError(null);
+    setRunResult(null);
+
     if (language !== 'javascript' || !problem.functionName || !problem.testCases) {
-      setRunError(
-        'Actual in-browser execution runs isolated JavaScript algorithm challenges with test cases. Arbitrary submitted code is never executed on the backend. Use AI Code Review for TypeScript, Python, SQL, React, and Django challenges.'
-      );
+      setRunError({
+        message:
+          'Actual in-browser execution runs isolated JavaScript algorithm challenges with test cases. Arbitrary submitted code is never executed on the backend. Use AI Code Review for TypeScript, Python, SQL, React, and Django challenges.',
+      });
       return;
     }
+
+    const controller = new AbortController();
+    runAbortRef.current = controller;
+    setRunningTests(true);
+
     try {
-      const fn = new Function(`${code}\nreturn ${problem.functionName};`)() as (...args: unknown[]) => unknown;
-      if (typeof fn !== 'function') {
-        setRunError(`Expected function named ${problem.functionName}.`);
+      const result = await runJsChallengeTests(code, problem.functionName, problem.testCases, {
+        timeoutMs: 2_000,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted && result.error === 'Execution cancelled.') {
         return;
       }
-      const results = problem.testCases.map((tc) => {
-        const actual = fn(...tc.args);
-        const passed = JSON.stringify(actual) === JSON.stringify(tc.expected);
-        return {
-          passed,
-          input: JSON.stringify(tc.args),
-          expected: JSON.stringify(tc.expected),
-          actual: JSON.stringify(actual),
-        };
-      });
-      setTestOutput(results);
-      if (results.every((r) => r.passed)) {
+
+      if (result.results.length > 0 || result.logs.length > 0) {
+        setRunResult(result);
+      }
+
+      if (!result.ok) {
+        setRunError({
+          type: result.errorType,
+          message: result.error || 'Execution failed.',
+        });
+        return;
+      }
+
+      if (result.results.length > 0 && result.results.every((r) => r.passed)) {
         markProblemSolved(problem.id);
         logActivity(`Solved coding challenge: ${problem.title}`, 'Coding');
-        toast('All local test cases passed!', 'success');
+        toast(`All ${result.totalCount} isolated tests passed!`, 'success');
       }
-    } catch (err) {
-      setRunError(err instanceof Error ? err.message : String(err));
+    } finally {
+      if (runAbortRef.current === controller) {
+        runAbortRef.current = null;
+      }
+      setRunningTests(false);
     }
   };
 
@@ -343,10 +388,17 @@ export function CodingArena() {
                   <Sparkles className="w-3.5 h-3.5" />
                   {reviewing ? 'Reviewing...' : 'AI Code Review'}
                 </Button>
-                <Button size="sm" onClick={runTests}>
-                  <Play className="w-3.5 h-3.5" />
-                  Run JS Tests
-                </Button>
+                {runningTests ? (
+                  <Button size="sm" variant="outline" onClick={cancelRunningTests}>
+                    <Square className="w-3.5 h-3.5" />
+                    Stop
+                  </Button>
+                ) : (
+                  <Button size="sm" onClick={runTests}>
+                    <Play className="w-3.5 h-3.5" />
+                    Run JS Tests
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -391,32 +443,58 @@ export function CodingArena() {
           </Surface>
 
           {runError && (
-            <div className="p-3 rounded-lg border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-800 dark:text-amber-200">
-              {runError}
+            <div className="p-3 rounded-lg border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-800 dark:text-amber-200 space-y-1">
+              {runError.type && (
+                <div className="font-semibold">{errorTypeLabel[runError.type]}</div>
+              )}
+              <div className="font-mono-code break-words">{runError.message}</div>
             </div>
           )}
 
-          {testOutput && (
-            <Surface className="p-4 space-y-2">
-              <h3 className="text-xs font-semibold">Actual Browser Execution Results (JavaScript)</h3>
-              <div className="space-y-2 text-xs font-mono-code">
-                {testOutput.map((t, i) => (
-                  <div
-                    key={i}
-                    className={`p-2.5 rounded-lg border ${
-                      t.passed
-                        ? 'border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/20'
-                        : 'border-red-500/40 bg-red-50 dark:bg-red-950/20'
-                    }`}
-                  >
-                    <div className="font-sans font-semibold mb-1">
-                      Case {i + 1}: {t.passed ? 'Passed' : 'Failed'}
-                    </div>
-                    <div>Input: {t.input}</div>
-                    <div>Expected: {t.expected} · Actual: {t.actual}</div>
-                  </div>
-                ))}
+          {runResult && (
+            <Surface className="p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold">
+                  Isolated Sandbox Execution Results (JavaScript)
+                </h3>
+                <span className="text-[11px] font-mono-code text-slate-500 tabular-nums">
+                  {runResult.passedCount}/{runResult.totalCount} passed · {runResult.durationMs.toFixed(1)} ms
+                </span>
               </div>
+              {runResult.results.length > 0 && (
+                <div className="space-y-2 text-xs font-mono-code">
+                  {runResult.results.map((t, i) => (
+                    <div
+                      key={i}
+                      className={`p-2.5 rounded-lg border ${
+                        t.passed
+                          ? 'border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/20'
+                          : 'border-red-500/40 bg-red-50 dark:bg-red-950/20'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 font-sans font-semibold mb-1">
+                        <span>
+                          Case {i + 1}: {t.passed ? 'Passed' : 'Failed'}
+                          {t.errorType ? ` (${errorTypeLabel[t.errorType]})` : ''}
+                        </span>
+                        <span className="font-mono-code font-normal text-[11px] text-slate-500 tabular-nums">
+                          {t.durationMs.toFixed(1)} ms
+                        </span>
+                      </div>
+                      <div className="break-words">Input: {t.input}</div>
+                      <div className="break-words">Expected: {t.expected} · Actual: {t.actual}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {runResult.logs.length > 0 && (
+                <div className="pt-2 border-t border-slate-200 dark:border-[#252936] space-y-1">
+                  <div className="text-[11px] font-semibold text-slate-500">Console output</div>
+                  <pre className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#101218] font-mono-code text-[11px] text-slate-700 dark:text-slate-300 overflow-x-auto whitespace-pre-wrap">
+                    {runResult.logs.join('\n')}
+                  </pre>
+                </div>
+              )}
             </Surface>
           )}
 
